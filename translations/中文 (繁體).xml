@@ -41,6 +41,7 @@
   <data name="VOCALOIDPatcher_CharacterArtImageFilter" xml:space="preserve"><value>圖片 / 影片檔案</value></data>
   <data name="VOCALOIDPatcher_CharacterArtUploadFailed" xml:space="preserve"><value>立繪上傳失敗</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Header" xml:space="preserve"><value>自動儲存</value></data>
+  <data name="VOCALOIDPatcher_AutoSave_Desc" xml:space="preserve"><value>自動儲存會覆寫已有且可寫入的 .vpr 專案。新建專案需手動儲存一次後才會自動儲存。</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Interval_Header" xml:space="preserve"><value>儲存間隔</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Header" xml:space="preserve"><value>匯入時自動將中文歌詞轉換為拼音</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Desc" xml:space="preserve"><value>自動識別中文歌詞軌道，結合詞組上下文處理多音字，並保留來源專案中的有效拼音。</value></data>

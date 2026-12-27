@@ -41,6 +41,7 @@
   <data name="VOCALOIDPatcher_CharacterArtImageFilter" xml:space="preserve"><value>Archivos de imagen / video</value></data>
   <data name="VOCALOIDPatcher_CharacterArtUploadFailed" xml:space="preserve"><value>No se pudo subir la portada</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Header" xml:space="preserve"><value>Guardado automático</value></data>
+  <data name="VOCALOIDPatcher_AutoSave_Desc" xml:space="preserve"><value>El guardado automático sobrescribe los proyectos .vpr existentes con permiso de escritura. Guarda los proyectos nuevos una vez para activar el guardado automático.</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Interval_Header" xml:space="preserve"><value>Intervalo</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Header" xml:space="preserve"><value>Convertir letras en chino a pinyin al importar</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Desc" xml:space="preserve"><value>Detecta las pistas con letras en chino, resuelve los caracteres polifónicos según el contexto de la frase y conserva las pronunciaciones de origen que sean válidas.</value></data>

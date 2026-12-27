@@ -41,6 +41,7 @@
   <data name="VOCALOIDPatcher_CharacterArtImageFilter" xml:space="preserve"><value>画像 / 動画ファイル</value></data>
   <data name="VOCALOIDPatcher_CharacterArtUploadFailed" xml:space="preserve"><value>立ち絵のアップロードに失敗しました</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Header" xml:space="preserve"><value>自動保存</value></data>
+  <data name="VOCALOIDPatcher_AutoSave_Desc" xml:space="preserve"><value>自動保存は書き込み可能な既存の .vpr プロジェクトを上書きします。新規プロジェクトは一度手動で保存すると対象になります。</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Interval_Header" xml:space="preserve"><value>保存間隔</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Header" xml:space="preserve"><value>インポート時に中国語歌詞をピンインへ変換</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Desc" xml:space="preserve"><value>中国語歌詞のトラックを検出し、語句の文脈から多音字を判定して有効な発音指定を保持します。</value></data>

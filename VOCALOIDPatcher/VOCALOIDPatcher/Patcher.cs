@@ -92,12 +92,12 @@ public static class Patcher
         if (VstPluginMode)
         {
             Debug.Print(TranslationManager.Tr("VOCALOIDPatcher_Debug_Patcher_VstMode"));
-            VstPluginPatch.ApplyPatches(_harmony);
+            InstallFeature(nameof(VstPluginPatch), () => VstPluginPatch.ApplyPatches(_harmony));
         }
 
         ApplyPatches();
 
-        WpfTranslationPatch.InstallGlobalHandlers();
+        InstallFeature(nameof(WpfTranslationPatch), WpfTranslationPatch.InstallGlobalHandlers);
 
         if (!VstPluginMode) PostInject();
 
@@ -106,13 +106,26 @@ public static class Patcher
 
     public static void PostInject()
     {
-        AddPatcherMenuItem();
-        JobMenu.Install();
-        Formats.LibreSvip.SvipFormatMenu.Install();
-        Formats.LibreSvip.SvipFormatDragDrop.Install();
-        AutoSaveService.UpdateFromSettings();
-        SpectrumWidget.Install();
-        LayoutPatch.Install();
+        InstallFeature(nameof(AddPatcherMenuItem), AddPatcherMenuItem);
+        InstallFeature(nameof(JobMenu), JobMenu.Install);
+        InstallFeature(nameof(Formats.LibreSvip.SvipFormatMenu), Formats.LibreSvip.SvipFormatMenu.Install);
+        InstallFeature(nameof(Formats.LibreSvip.SvipFormatDragDrop), Formats.LibreSvip.SvipFormatDragDrop.Install);
+        InstallFeature(nameof(AutoSaveService), AutoSaveService.UpdateFromSettings);
+        InstallFeature(nameof(SpectrumWidget), SpectrumWidget.Install);
+        InstallFeature(nameof(LayoutPatch), LayoutPatch.Install);
+    }
+
+    private static void InstallFeature(string name, Action install)
+    {
+        try
+        {
+            install();
+        }
+        catch (Exception e)
+        {
+            var version = typeof(App).Assembly.GetName().Version;
+            Debug.Print($"VOCALOID7 {version} | {name} | {e}", "ERROR");
+        }
     }
 
     private static bool DetectVstPluginMode()

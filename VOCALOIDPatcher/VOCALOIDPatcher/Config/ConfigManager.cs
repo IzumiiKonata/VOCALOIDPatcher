@@ -26,23 +26,53 @@ public class ConfigManager
 
     private void Load()
     {
-        if (!File.Exists(filePath))
-        {
-            data = new Dictionary<string, object>();
-            Save();
+        if (TryLoad(filePath))
             return;
-        }
 
-        var json = File.ReadAllText(filePath);
-        data = JsonSerializer.Deserialize<Dictionary<string, object>>(json, options)
-               ?? new Dictionary<string, object>();
-        cache.Clear();
+        var backup = filePath + ".bak";
+        TryLoad(backup);
+        if (File.Exists(filePath))
+            File.Move(filePath, filePath + ".corrupt." + Guid.NewGuid().ToString("N"));
+        Save();
+    }
+
+    private bool TryLoad(string path)
+    {
+        if (!File.Exists(path))
+            return false;
+
+        try
+        {
+            var loaded = JsonSerializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(path), options);
+            if (loaded == null)
+                return false;
+
+            data = loaded;
+            cache.Clear();
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     private void Save()
     {
         var json = JsonSerializer.Serialize(data, options);
-        File.WriteAllText(filePath, json);
+        var temporary = filePath + ".tmp." + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.WriteAllText(temporary, json);
+            if (File.Exists(filePath))
+                File.Replace(temporary, filePath, filePath + ".bak");
+            else
+                File.Move(temporary, filePath);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
     }
 
     public void Set<T>(string key, T value)
@@ -89,5 +119,6 @@ public class ConfigManager
     {
         data.Remove(key);
         cache.Remove(key);
+        Save();
     }
 }

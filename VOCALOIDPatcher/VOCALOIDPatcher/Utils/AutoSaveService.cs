@@ -11,6 +11,20 @@ namespace VOCALOIDPatcher.Utils;
 public static class AutoSaveService
 {
     private static DispatcherTimer? _timer;
+    private static (DateTime Time, string Key, string Detail)? _lastResult;
+
+    public static event Action? ResultChanged;
+
+    public static string LastResultText => _lastResult is { } result
+        ? $"{result.Time:T}  {TranslationManager.Tr(result.Key, result.Detail)}"
+        : string.Empty;
+
+    private static void ReportResult(string key, string detail)
+    {
+        _lastResult = (DateTime.Now, key, detail);
+        Debug.Print(TranslationManager.Tr(key, detail));
+        ResultChanged?.Invoke();
+    }
 
     public static void UpdateFromSettings()
     {
@@ -70,13 +84,14 @@ public static class AutoSaveService
             if (string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(name))
                 return;
 
-            Debug.Print(document.Save(dir, name)
-                ? TranslationManager.Tr("VOCALOIDPatcher_Debug_AutoSave_Succeeded", path)
-                : TranslationManager.Tr("VOCALOIDPatcher_Debug_AutoSave_Failed", path));
+            var saved = document.Save(dir, name);
+            ReportResult(saved
+                ? "VOCALOIDPatcher_Debug_AutoSave_Succeeded"
+                : "VOCALOIDPatcher_Debug_AutoSave_Failed", path);
         }
         catch (Exception e)
         {
-            Debug.Print(TranslationManager.Tr("VOCALOIDPatcher_Debug_AutoSave_Exception", e.Message));
+            ReportResult("VOCALOIDPatcher_Debug_AutoSave_Exception", e.Message);
         }
     }
 }

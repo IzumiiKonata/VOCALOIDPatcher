@@ -528,7 +528,7 @@ public class SettingsWindow : Window
             IsEnabled = Settings.AutoSaveEnabled
         };
 
-        var autoSave = Toggle("VOCALOIDPatcher_AutoSave_Header",
+        var autoSave = DescribedToggle("VOCALOIDPatcher_AutoSave_Header", "VOCALOIDPatcher_AutoSave_Desc",
             Settings.AutoSaveEnabled, new Thickness(0, 6, 0, 0), checkbox =>
             {
                 Settings.AutoSaveEnabled = checkbox.IsChecked == true;
@@ -574,6 +574,23 @@ public class SettingsWindow : Window
 
         panel.Children.Add(autoSave);
         panel.Children.Add(intervalRow);
+
+        var result = new TextBlock
+        {
+            Foreground = MutedBrush,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(28, 8, 0, 0)
+        };
+        void RefreshResult()
+        {
+            result.Text = AutoSaveService.LastResultText;
+            result.Visibility = result.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        Localize(RefreshResult);
+        AutoSaveService.ResultChanged += RefreshResult;
+        Closed += (_, _) => AutoSaveService.ResultChanged -= RefreshResult;
+        panel.Children.Add(result);
 
         var autoPinyin = DescribedToggle("VOCALOIDPatcher_AutoPinyin_Header",
             "VOCALOIDPatcher_AutoPinyin_Desc",

@@ -41,6 +41,7 @@
   <data name="VOCALOIDPatcher_CharacterArtImageFilter" xml:space="preserve"><value>图片 / 视频文件</value></data>
   <data name="VOCALOIDPatcher_CharacterArtUploadFailed" xml:space="preserve"><value>立绘上传失败</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Header" xml:space="preserve"><value>自动保存</value></data>
+  <data name="VOCALOIDPatcher_AutoSave_Desc" xml:space="preserve"><value>自动保存会覆盖已有且可写的 .vpr 工程。新建工程需手动保存一次后才会自动保存。</value></data>
   <data name="VOCALOIDPatcher_AutoSave_Interval_Header" xml:space="preserve"><value>保存间隔</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Header" xml:space="preserve"><value>导入时自动将中文歌词转换为拼音</value></data>
   <data name="VOCALOIDPatcher_AutoPinyin_Desc" xml:space="preserve"><value>自动识别中文歌词轨道，结合词组上下文处理多音字，并保留来源工程中的有效拼音。</value></data>
