@@ -90,6 +90,19 @@ Remove-Link $transLink
 New-Item -ItemType SymbolicLink -Path $transLink -Target $transSrc | Out-Null
 Write-Host "Linked $transLink"
 
+$analysisSrc = Join-Path (Split-Path -Parent $dllSrc) 'VOCALOIDPatcher\ChordAnalysis'
+$analysisLink = Join-Path $patchDir 'ChordAnalysis'
+if (Test-Path $analysisSrc) {
+    if (Test-Path $analysisLink) {
+        if (-not (Is-ReparsePoint $analysisLink)) {
+            Fail "Existing ChordAnalysis directory: $analysisLink"
+        }
+        Remove-Link $analysisLink
+    }
+    New-Item -ItemType SymbolicLink -Path $analysisLink -Target $analysisSrc | Out-Null
+    Write-Host "Linked $analysisLink"
+}
+
 Write-Host ''
 Write-Host 'Deployment complete.' -ForegroundColor Green
 Read-Host 'Press Enter to exit'

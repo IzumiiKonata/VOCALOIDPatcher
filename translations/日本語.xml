@@ -77,6 +77,45 @@
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>グリッド</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>強さ (%)</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Header" xml:space="preserve"><value>ハーモニーの生成</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Header" xml:space="preserve"><value>自動ハーモニー</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Generate" xml:space="preserve"><value>ハーモニーを生成</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Style" xml:space="preserve"><value>スタイル</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Listen" xml:space="preserve"><value>試聴</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Details" xml:space="preserve"><value>ハーモニー設定</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SoundHint" xml:space="preserve"><value>合成音で主旋律とハーモニーを最大30秒試聴</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SoundWithBacking" xml:space="preserve"><value>伴奏と合成音を最大30秒試聴</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Sync" xml:space="preserve"><value>ハーモニーを同期</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Close" xml:space="preserve"><value>寄り添うハモリ</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Counter" xml:space="preserve"><value>対旋律</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Failed" xml:space="preserve"><value>操作を完了できませんでした。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_NoNotes" xml:space="preserve"><value>ミュートされていないノートを含む歌唱パートを開いてください。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Backing" xml:space="preserve"><value>伴奏</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Analyze" xml:space="preserve"><value>WAV を解析</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Beat" xml:space="preserve"><value>拍の位置（秒）</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Align" xml:space="preserve"><value>小節に合わせる</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Key" xml:space="preserve"><value>調</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Infer" xml:space="preserve"><value>コードを推定</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Above" xml:space="preserve"><value>主旋律より上</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Summary" xml:space="preserve"><value>{0} 個のノートにハーモニーを生成</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_ChooseKey" xml:space="preserve"><value>調を選択してください</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Hint" xml:space="preserve"><value>コードに合わせてハーモニーを作ります。C# | C# | C# は3小節続けて同じコードを使う例です。小節内でコードを変える場合は空白で区切ります。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Lock" xml:space="preserve"><value>ロック／解除</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Select" xml:space="preserve"><value>小節を選択して音符を固定します。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_All" xml:space="preserve"><value>2 種類を生成</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Width" xml:space="preserve"><value>広がり</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Double" xml:space="preserve"><value>ダブルトラックを生成</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Working" xml:space="preserve"><value>解析中…</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Estimated" xml:space="preserve"><value>テンポと拍を推定しました。位置を確認してから合わせてください。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_NoBeat" xml:space="preserve"><value>拍を検出できません。テンポと拍の位置を入力してください。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Confirm" xml:space="preserve"><value>プロジェクトの単一テンポを変更し、指定した拍を最寄りの小節線に合わせて音声パートを移動しますか？再解析には画面を開き直してください。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Audition" xml:space="preserve"><value>ハーモニー試聴</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Play" xml:space="preserve"><value>エディターで再生し、トラックを切り替えます。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Keep" xml:space="preserve"><value>残す</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Remove" xml:space="preserve"><value>もう一方のトラックと編集内容を削除しますか？</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Missing" xml:space="preserve"><value>このセッションで最後にハーモニーを生成した主旋律パートを選択してください。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SyncHint" xml:space="preserve"><value>歌詞とタイミングを同期します。「はい」で音高も追従、「いいえ」で音高を維持、「キャンセル」で中止します。</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Root" xml:space="preserve"><value>スケールのルート</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Track" xml:space="preserve"><value>対象トラック</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_TrackExisting" xml:space="preserve"><value>既存のトラックを使用</value></data>

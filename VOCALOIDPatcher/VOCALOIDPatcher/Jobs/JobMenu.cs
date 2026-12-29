@@ -37,6 +37,8 @@ public static class JobMenu
             jobMenu.Items.Add(BuildItem("VOCALOIDPatcher_Job_Lyric_Header", ShowLyricDialog));
             jobMenu.Items.Add(BuildItem("VOCALOIDPatcher_Job_QuantizeLength_Header", ShowQuantizeDialog));
             jobMenu.Items.Add(BuildItem("VOCALOIDPatcher_Job_Harmony_Header", ShowHarmonyDialog));
+            jobMenu.Items.Add(BuildItem("VOCALOIDPatcher_Adaptive_Header", HarmonyWindow.ShowStudio));
+            jobMenu.Items.Add(BuildItem("VOCALOIDPatcher_Adaptive_Sync", HarmonyWindow.Sync));
 
             HookLanguage();
             RefreshHeaders();

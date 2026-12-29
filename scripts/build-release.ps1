@@ -133,6 +133,14 @@ foreach ($t in $targets) {
     foreach ($xml in Get-ChildItem $translationsDir -File -Filter *.xml) {
         $entries += @{ Source = $xml.FullName; Entry = "VOCALOIDPatcher/translations/$($xml.Name)" }
     }
+    $analysisDir = Join-Path $tfmDir 'out\VOCALOIDPatcher\ChordAnalysis'
+    if (-not (Test-Path (Join-Path $analysisDir 'ChordAnalysis.exe'))) {
+        throw "Missing ChordAnalysis. Rebuild first (add -Build)."
+    }
+    foreach ($file in Get-ChildItem $analysisDir -File -Recurse) {
+        $relative = $file.FullName.Substring($analysisDir.Length + 1).Replace('\', '/')
+        $entries += @{ Source = $file.FullName; Entry = "VOCALOIDPatcher/ChordAnalysis/$relative" }
+    }
 
     $zipName = "VOCALOIDPatcher $Version$($t.Suffix).zip"
     $zipPath = Join-Path $OutputDir $zipName

@@ -2,12 +2,14 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <Target Name="ILRepacker" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
         <ItemGroup>
+            <ChordFiles Include="$(ProjectDir)..\ChordAnalysis\bin\$(Configuration)\net10.0\win-x64\**\*" Exclude="**\*.pdb;**\*.lib"/>
             <InputAssemblies Include="$(TargetDir)Microsoft.Xaml.Behaviors.dll"/>
             <InputAssemblies Include="$(TargetDir)0Harmony.dll"/>
             <InputAssemblies Include="$(TargetDir)ToolGood.Words.Pinyin.dll"/>
             <InputAssemblies Include="$(TargetDir)YamlDotNet.dll"/>
             <InputAssemblies Include="$(TargetDir)ZstdSharp.dll"/>
         </ItemGroup>
+        <Copy SourceFiles="@(ChordFiles)" DestinationFiles="@(ChordFiles->'$(TargetDir)out\VOCALOIDPatcher\ChordAnalysis\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
 
         <ILRepack
             AttributeFile="$(TargetDir)Microsoft.Xaml.Behaviors.dll"

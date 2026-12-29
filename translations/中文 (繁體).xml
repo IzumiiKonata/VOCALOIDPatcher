@@ -77,6 +77,45 @@
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>網格</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>強度 (%)</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Header" xml:space="preserve"><value>產生和聲</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Header" xml:space="preserve"><value>自適應和聲</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Generate" xml:space="preserve"><value>產生和聲</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Style" xml:space="preserve"><value>風格</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Listen" xml:space="preserve"><value>試聽</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Details" xml:space="preserve"><value>和聲設定</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SoundHint" xml:space="preserve"><value>合成音試聽 · 主旋律與和聲，最長 30 秒</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SoundWithBacking" xml:space="preserve"><value>合成音與伴奏一起試聽，最長 30 秒</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Sync" xml:space="preserve"><value>同步和聲</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Close" xml:space="preserve"><value>貼唱</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Counter" xml:space="preserve"><value>副旋律</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Failed" xml:space="preserve"><value>操作未完成。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_NoNotes" xml:space="preserve"><value>請先開啟包含未靜音音符的演唱片段。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Backing" xml:space="preserve"><value>伴奏</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Analyze" xml:space="preserve"><value>分析 WAV</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Beat" xml:space="preserve"><value>拍點（秒）</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Align" xml:space="preserve"><value>對齊小節</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Key" xml:space="preserve"><value>調性</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Infer" xml:space="preserve"><value>推斷和弦</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Above" xml:space="preserve"><value>主唱上方</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Summary" xml:space="preserve"><value>將為 {0} 個音符產生和聲</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_ChooseKey" xml:space="preserve"><value>調性不確定，請選擇</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Hint" xml:space="preserve"><value>和弦決定和聲的走向。每組對應一小節，例如 C# | C# | C# 表示連續三小節都用升 C 大三和弦。同一小節內換和弦時用空格分隔。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Preview" xml:space="preserve"><value>預覽</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Lock" xml:space="preserve"><value>鎖定／解鎖</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Select" xml:space="preserve"><value>選取小節後鎖定，保留這些音符。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_All" xml:space="preserve"><value>產生兩版</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Width" xml:space="preserve"><value>寬度</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Double" xml:space="preserve"><value>產生雙軌</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Working" xml:space="preserve"><value>分析中…</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Estimated" xml:space="preserve"><value>已估計速度和拍點。對齊前請確認拍點時間。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_NoBeat" xml:space="preserve"><value>未找到可靠拍點，請手動輸入速度和拍點時間。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Confirm" xml:space="preserve"><value>修改專案的唯一速度值，並移動此音訊片段，使指定拍點對齊最近的小節線？完成後請重新開啟視窗分析。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Audition" xml:space="preserve"><value>和聲試聽</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Play" xml:space="preserve"><value>在編輯器中播放，切換兩條和聲軌道。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Keep" xml:space="preserve"><value>保留</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Remove" xml:space="preserve"><value>刪除另一條產生的軌道及其編輯內容？</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Missing" xml:space="preserve"><value>請選取本次工作階段最後一次產生和聲時使用的主唱片段。</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_SyncHint" xml:space="preserve"><value>同步變更的歌詞與節奏。選擇「是」同時跟隨音高變化，選擇「否」保留和聲音高，選擇「取消」放棄同步。</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Root" xml:space="preserve"><value>調式根音</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_Track" xml:space="preserve"><value>目標軌道</value></data>
   <data name="VOCALOIDPatcher_Job_Harmony_TrackExisting" xml:space="preserve"><value>使用現有軌道</value></data>

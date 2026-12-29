@@ -46,13 +46,28 @@ public sealed class SimpleFft
 
     public void MagnitudeSpectrum(float[] samples, float[] magnitudes)
     {
+        Transform(samples, true);
+        var bins = _size / 2;
+        for (var i = 0; i < bins && i < magnitudes.Length; i++)
+            magnitudes[i] = (float)Math.Sqrt(_re[i] * _re[i] + _im[i] * _im[i]);
+    }
+
+    internal void ComplexSpectrum(float[] samples, float[] real, float[] imaginary)
+    {
+        Transform(samples, false);
+        Array.Copy(_re, real, real.Length);
+        Array.Copy(_im, imaginary, imaginary.Length);
+    }
+
+    private void Transform(float[] samples, bool window)
+    {
         var re = _re;
         var im = _im;
 
         for (var i = 0; i < _size; i++)
         {
             var j = _reverse[i];
-            re[i] = samples[j] * _window[j];
+            re[i] = window ? samples[j] * _window[j] : samples[j];
             im[i] = 0f;
         }
 
@@ -78,9 +93,6 @@ public sealed class SimpleFft
             }
         }
 
-        var bins = _size / 2;
-        for (var i = 0; i < bins && i < magnitudes.Length; i++)
-            magnitudes[i] = (float)Math.Sqrt(re[i] * re[i] + im[i] * im[i]);
     }
 
     private static int ReverseBits(int value, int bits)
