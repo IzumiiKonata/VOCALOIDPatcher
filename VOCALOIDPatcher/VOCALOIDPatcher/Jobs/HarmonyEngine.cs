@@ -65,6 +65,7 @@ internal sealed class HarmonyEngine
     internal readonly Bar[] Bars;
     private readonly int[] offsets;
     private readonly double[][] melody;
+    private readonly double[][] melodicHarmony;
     private readonly double[][] midi;
     private readonly double[][] midiBass;
     private readonly double[][] beats;
@@ -97,6 +98,7 @@ internal sealed class HarmonyEngine
             offsets[i + 1] = offsets[i] + bars[i].Slots;
         int count = offsets[^1];
         melody = new double[count][];
+        melodicHarmony = new double[count][];
         midi = new double[count][];
         midiBass = new double[count][];
         beats = new double[count][];
@@ -106,11 +108,16 @@ internal sealed class HarmonyEngine
         for (int b = 0; b < bars.Length; b++)
         {
             var bar = bars[b];
+            var barNotes = Histogram(notes, bar.Start, bar.End, out _);
             for (int j = 0; j < bar.Slots; j++)
             {
                 int i = offsets[b] + j;
                 long start = bar.Tick(j), end = bar.Tick(j + 1);
                 melody[i] = Histogram(notes, start, end, out _);
+                // Pool the lead across a measure: a melodic arpeggio is harmonic
+                // evidence even when each individual beat contains just one note.
+                melodicHarmony[i] = Normalize(Enumerable.Range(0, 12)
+                    .Select(p => .65 * barNotes[p] + .35 * melody[i][p]).ToArray());
                 midi[i] = Histogram(backing, start, end, out midiBass[i]);
             }
         }
@@ -182,8 +189,14 @@ internal sealed class HarmonyEngine
         {
             bool audio = analysis != null && analysis.Beats[i].Sum() > 0;
             hasAudio[i] = audio;
-            beats[i] = audio ? Normalize(analysis!.Beats[i]) : midi[i];
-            bass[i] = audio ? Normalize(analysis!.Bass[i]) : midiBass[i];
+            bool midiPresent = midi[i].Sum() > 0;
+            beats[i] = audio ? Normalize(Enumerable.Range(0, 12).Select(p =>
+                analysis!.Beats[i][p] * (midiPresent ? .75 : 1) +
+                midi[i][p] * (midiPresent ? .25 : 0)).ToArray()) : midi[i];
+            bass[i] = audio && midiBass[i].Sum() > 0
+                ? Normalize(Enumerable.Range(0, 12).Select(p =>
+                    .75 * analysis!.Bass[i][p] + .25 * midiBass[i][p]).ToArray())
+                : audio ? Normalize(analysis!.Bass[i]) : midiBass[i];
             if (transcription != null && analysis!.Chordino![i] is { } label)
             {
                 var chord = Chord.Parse(label);
@@ -339,9 +352,16 @@ internal sealed class HarmonyEngine
                     double trust = reliability[i];
                     double logEvidence = Math.Log(.001 + chordScores![i][c]);
                     double leadFit = Tones[c].Sum(p => melody[i][p]);
+                    double melodicFit = Tones[c].Sum(p => melodicHarmony[i][p]);
+                    // The selected track can spell a chord over several notes.
+                    // Restrict this weaker cue to triads so a sparse melody does
+                    // not invent unsupported sevenths or altered extensions.
+                    double melodicEvidence = Vocabulary[c].Quality is "" or "m" or "dim"
+                        ? 1.2 * melodicFit : .35 * melodicFit;
                     double prior = Vocabulary[c].Quality is "" or "m" ? .55 : 0;
                     scores[c] = (stay ? scores[c] : change) + trust * logEvidence
-                        + (1 - trust) * (leadFit + prior) - (.12 + .45 * (1 - trust)) * outside[c];
+                        + (1 - trust) * (leadFit + melodicEvidence + prior)
+                        - (.12 + .45 * (1 - trust)) * outside[c];
                 }
             }
         }
@@ -710,6 +730,13 @@ internal sealed class HarmonyEngine
                 int span = Math.Abs(lead);
                 bool sameChord = chords[i] == chords[i - 1];
                 double score = -.25 * leap - 1.6 * Math.Max(0, leap - Math.Max(3, span));
+                // Moving perfect fifths/octaves in parallel obscure two independent
+                // voices. A held common tone is fine and does not incur this cost.
+                int beforeInterval = Math.Abs(a - Notes[indices[i - 1]].Pitch) % 12;
+                int afterInterval = Math.Abs(b - Notes[indices[i]].Pitch) % 12;
+                if (movement != 0 && lead * movement > 0 &&
+                    beforeInterval == afterInterval && beforeInterval is 0 or 7)
+                    score -= 3.5;
                 bool glide = (glides[i] || glides[i - 1]) &&
                     Connected(Notes[indices[i - 1]], Notes[indices[i]]);
                 if (!glide)

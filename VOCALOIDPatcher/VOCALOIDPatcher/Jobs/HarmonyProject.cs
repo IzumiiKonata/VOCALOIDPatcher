@@ -67,10 +67,15 @@ internal sealed class HarmonyProject
             if (end.Value >= lastTick)
                 break;
         }
+        var selectedIds = notes.Select(n => n.CppObjPtr).ToHashSet();
+        // Notes outside the selection can still be the chords played by this part.
+        var samePart = part.Notes.Where(n => !n.Mute && !selectedIds.Contains(n.CppObjPtr))
+            .Select(Snapshot);
         var backing = seq.MidiParts.Where(p => !p.Equals(part) && !p.Mute &&
                 p.Parent?.IsChannelMute != true && p.AbsEndTick.Value > bars[0].Start &&
                 p.AbsPosTick.Value < bars[^1].End)
-            .SelectMany(p => p.Notes).Where(n => !n.Mute).Select(Snapshot).ToArray();
+            .SelectMany(p => p.Notes).Where(n => !n.Mute).Select(Snapshot)
+            .Concat(samePart).ToArray();
         Engine = new HarmonyEngine(lead, bars.ToArray(), backing);
         Backings = seq.AudioParts.Where(p => !p.Mute && p.Parent?.IsChannelMute != true &&
                 p.EndSec > bars[0].From && p.BeginSec < bars[^1].To)
