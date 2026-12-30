@@ -1518,4 +1518,30 @@ VOCALOID7 将以 Lite 版本启动。</value></data>
   <data name="VOCALOIDPatcher_Debug_SkipPartRedraw_Failed" xml:space="preserve"><value>同轨换乐段快速重画失败,回退完整重画: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_SmoothPlayhead_Failed" xml:space="preserve"><value>平滑播放指示条更新失败,回退定时器: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_Wpf_KeyNotFound" xml:space="preserve"><value>Key not found: {0}</value></data>
+  <data name="VOCALOIDPatcher_Theme_Title" xml:space="preserve"><value>主题</value></data>
+  <data name="VOCALOIDPatcher_Theme_Default" xml:space="preserve"><value>编辑器默认</value></data>
+  <data name="VOCALOIDPatcher_Theme_White" xml:space="preserve"><value>白色</value></data>
+  <data name="VOCALOIDPatcher_Theme_Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="VOCALOIDPatcher_Theme_Copy" xml:space="preserve"><value>创建副本</value></data>
+  <data name="VOCALOIDPatcher_Theme_Folder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="VOCALOIDPatcher_Theme_Reload" xml:space="preserve"><value>刷新</value></data>
+  <data name="VOCALOIDPatcher_Theme_Hint" xml:space="preserve"><value>修改副本中的 theme.json，刷新即可预览。点击应用后重启编辑器生效。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Saved" xml:space="preserve"><value>主题已保存，重启编辑器后生效。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Error" xml:space="preserve"><value>无法加载主题。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Accent" xml:space="preserve"><value>强调色</value></data>
+  <data name="VOCALOIDPatcher_Theme_Toolbar" xml:space="preserve"><value>工具栏</value></data>
+  <data name="VOCALOIDPatcher_Theme_Canvas" xml:space="preserve"><value>钢琴卷帘</value></data>
+  <data name="VOCALOIDPatcher_Theme_BlackKeyRow" xml:space="preserve"><value>黑键行</value></data>
+  <data name="VOCALOIDPatcher_Theme_Grid" xml:space="preserve"><value>网格线</value></data>
+  <data name="VOCALOIDPatcher_Theme_Measure" xml:space="preserve"><value>小节线</value></data>
+  <data name="VOCALOIDPatcher_Theme_Text" xml:space="preserve"><value>文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Panel" xml:space="preserve"><value>面板</value></data>
+  <data name="VOCALOIDPatcher_Theme_Menu" xml:space="preserve"><value>菜单</value></data>
+  <data name="VOCALOIDPatcher_Theme_MenuText" xml:space="preserve"><value>菜单文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Header" xml:space="preserve"><value>音轨标题</value></data>
+  <data name="VOCALOIDPatcher_Theme_Selection" xml:space="preserve"><value>选中项</value></data>
+  <data name="VOCALOIDPatcher_Theme_Button" xml:space="preserve"><value>按钮</value></data>
+  <data name="VOCALOIDPatcher_Theme_Border" xml:space="preserve"><value>边框</value></data>
+  <data name="VOCALOIDPatcher_Theme_Edited" xml:space="preserve"><value>应用修改时会保存为新副本，重启编辑器后生效。</value></data>
+  <data name="VOCALOIDPatcher_Theme_InvalidColor" xml:space="preserve"><value>请输入 #RRGGBB 或 #AARRGGBB。</value></data>
 </root>

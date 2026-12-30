@@ -34,7 +34,7 @@ internal sealed class ExportProgressDialog : Window
             Owner = owner;
 
         WpfTranslationPatch.MarkUntranslatable(this);
-        SourceInitialized += (_, _) => DarkTheme.EnableDarkTitleBar(this);
+        SourceInitialized += (_, _) => DarkTheme.ApplyTitleBar(this);
 
         _status = new TextBlock
         {

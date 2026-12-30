@@ -96,26 +96,7 @@ internal sealed class HarmonyWindow : Window
     private static Window Setup(Window window, string title, StackPanel content)
     {
         DarkTheme.Apply(window);
-        DarkTheme.AddStyle(window, typeof(Button), """
-            <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Button">
-              <Setter Property="Foreground" Value="#EEEEF1"/>
-              <Setter Property="Background" Value="#37373D"/>
-              <Setter Property="Cursor" Value="Hand"/>
-              <Setter Property="Template">
-                <Setter.Value>
-                  <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.82"/></Trigger>
-                      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
-                    </ControlTemplate.Triggers>
-                  </ControlTemplate>
-                </Setter.Value>
-              </Setter>
-            </Style>
-            """);
+        DarkTheme.Apply(window, "Harmony.xaml");
         foreach (var type in new[] { typeof(TextBox), typeof(ListBox) })
         {
             var field = new Style(type);
@@ -136,7 +117,7 @@ internal sealed class HarmonyWindow : Window
         window.ShowInTaskbar = false;
         window.Content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         WpfTranslationPatch.MarkUntranslatable(window);
-        window.SourceInitialized += (_, _) => DarkTheme.EnableDarkTitleBar(window);
+        window.SourceInitialized += (_, _) => DarkTheme.ApplyTitleBar(window);
         return window;
     }
 
@@ -151,7 +132,8 @@ internal sealed class HarmonyWindow : Window
         style.SelectedIndex = 0;
         play = Button(T("Listen"), Listen);
         var generate = Button(T("Generate"), () => Generate(style.SelectedIndex));
-        generate.Background = DarkTheme.Frozen(Color.FromRgb(48, 107, 155));
+        generate.Background = DarkTheme.PrimaryButton;
+        generate.Foreground = EditorTheme.Current?.Brush("OnAccent") ?? Brushes.White;
         generate.Padding = play.Padding = new Thickness(12, 9, 12, 9);
         var actions = new Grid();
         actions.ColumnDefinitions.Add(new ColumnDefinition());
@@ -240,8 +222,6 @@ internal sealed class HarmonyWindow : Window
             status.Text = result.Bpm > 0 ? $"{result.Bpm:0.##} BPM" : T("NoBeat");
             if (result.Chordino != null)
                 status.Text += "  ·  Chordino";
-            else if (result.ChordScores != null)
-                status.Text += "  ·  ChordMini";
             else
                 status.Text += "  ·  FFT";
         }
@@ -263,7 +243,7 @@ internal sealed class HarmonyWindow : Window
     {
         try
         {
-            var result = await AnalyzeWithModel(audio, token);
+            var result = await AnalyzeWithChordino(audio, token);
             if (result.Beats.Length != engine.Bars.Sum(b => b.Slots))
                 throw new InvalidOperationException("ChordAnalysis beat grid");
             return result;
@@ -274,7 +254,7 @@ internal sealed class HarmonyWindow : Window
         }
     }
 
-    private async Task<Analysis> AnalyzeWithModel(Backing audio, CancellationToken token)
+    private async Task<Analysis> AnalyzeWithChordino(Backing audio, CancellationToken token)
     {
         var executable = System.IO.Path.Combine(Patcher.DataDir, "ChordAnalysis", "ChordAnalysis.exe");
 

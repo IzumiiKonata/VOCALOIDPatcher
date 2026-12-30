@@ -26,7 +26,7 @@ internal sealed class ConfirmChoiceDialog : Window
             Owner = owner;
 
         WpfTranslationPatch.MarkUntranslatable(this);
-        SourceInitialized += (_, _) => DarkTheme.EnableDarkTitleBar(this);
+        SourceInitialized += (_, _) => DarkTheme.ApplyTitleBar(this);
 
         var text = new TextBlock
         {

@@ -78,7 +78,6 @@ internal sealed class HarmonyEngine
     private Chord?[]? transcription;
     private double[][]? chordScores;
     private double[][]? upper;
-    // Same order as the ChordMini model vocabulary, excluding the final X and N labels.
     private static readonly string[] Qualities =
         { "m", "", "dim", "aug", "m6", "6", "m7", "mMaj7", "maj7", "7", "dim7", "m7b5", "sus2", "sus4" };
     private static readonly Chord[] Vocabulary = Enumerable.Range(0, 12)
@@ -154,7 +153,7 @@ internal sealed class HarmonyEngine
         return Normalize(row);
     }
 
-    private static double[] ChordLikelihood(double[] spectrum, double[] low, double[]? model)
+    private static double[] ChordLikelihood(double[] spectrum, double[] low)
     {
         // Hellinger affinity with a uniform distribution over the chord tones.
         // The template norm penalizes extensions whose notes are missing.
@@ -167,30 +166,7 @@ internal sealed class HarmonyEngine
             double prior = Vocabulary[c].Quality is "" or "m" ? .45 : 0;
             likelihood[c] = Math.Exp(32 * (affinity - 1) + 1.8 * low[Vocabulary[c].Root] + prior);
         }
-        likelihood = Normalize(likelihood);
-        if (model?.Length == Vocabulary.Length + 2)
-        {
-            // X, N and uncovered time leave room for the acoustic fallback.
-            double mass = Math.Clamp(model.Take(Vocabulary.Length).Sum(), 0, 1);
-            // Use model evidence as bounded log odds. A repeated, clearly voiced
-            // suspension can then outweigh the model's preference for a common triad.
-            for (int c = 0; c < likelihood.Length; c++)
-                likelihood[c] *= 1 + 32 * model[c] / Math.Max(.25, mass);
-            likelihood = Normalize(likelihood);
-        }
-        else if (model?.Length == 36)
-        {
-            // Older companion binaries report major, minor and diminished triads only.
-            for (int root = 0; root < 12; root++)
-            {
-                int start = root * Qualities.Length;
-                likelihood[start + 1] += model[root * 3];
-                likelihood[start] += model[root * 3 + 1];
-                likelihood[start + 2] += model[root * 3 + 2];
-            }
-            likelihood = Normalize(likelihood);
-        }
-        return likelihood;
+        return Normalize(likelihood);
     }
 
     internal void UseAudio(Analysis? analysis)
@@ -219,20 +195,16 @@ internal sealed class HarmonyEngine
                 reliability[i] = 1;
                 continue;
             }
-            var model = audio ? analysis!.ChordScores?[i] : null;
-            chordScores[i] = ChordLikelihood(beats[i], bass[i], model);
-            double confidence = model?.Take(Vocabulary.Length).Max() ?? 0;
+            chordScores[i] = ChordLikelihood(beats[i], bass[i]);
             int tones = beats[i].Count(v => v >= .12);
             double clarity = tones >= 3 ? .9 : tones == 2 ? .6 : .2;
             if (audio)
             {
-                // Diffuse spectra and model abstentions should not force a chord on the singer.
+                // Diffuse spectra should not force a chord on the singer.
                 double concentration = beats[i].OrderDescending().Take(3).Sum();
                 clarity *= Math.Clamp((concentration - .3) / .45, 0, 1);
-                if (analysis?.ChordScores != null)
-                    clarity *= .45 + .55 * analysis.ChordScores[i].Take(Vocabulary.Length).Sum();
             }
-            reliability[i] = transcription != null && audio ? 0 : Math.Clamp(Math.Max(confidence, clarity), 0, 1);
+            reliability[i] = transcription != null && audio ? 0 : clarity;
             if (beats[i].Sum() == 0)
             {
                 beats[i] = melody[i];

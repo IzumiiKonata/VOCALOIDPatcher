@@ -44,7 +44,7 @@ internal sealed class FormatOptionDialog : Window
             Owner = owner;
 
         WpfTranslationPatch.MarkUntranslatable(this);
-        SourceInitialized += (_, _) => DarkTheme.EnableDarkTitleBar(this);
+        SourceInitialized += (_, _) => DarkTheme.ApplyTitleBar(this);
 
         var fields = new StackPanel();
         foreach (var option in options)

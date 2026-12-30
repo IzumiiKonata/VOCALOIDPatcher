@@ -40,7 +40,7 @@ public sealed class SpectrumView : FrameworkElement
 
     static SpectrumView()
     {
-        var accent = Color.FromRgb(0x29, 0xAB, 0xE2);
+        var accent = EditorTheme.Current?.GetColor("Accent") ?? Color.FromRgb(0x29, 0xAB, 0xE2);
 
         CurvePen = new Pen(new SolidColorBrush(accent), 1.3);
         CurvePen.Brush.Freeze();
@@ -51,12 +51,13 @@ public sealed class SpectrumView : FrameworkElement
             StartPoint = new Point(0, 0),
             EndPoint = new Point(0, 1)
         };
-        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x70, 0x29, 0xAB, 0xE2), 0));
-        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x10, 0x29, 0xAB, 0xE2), 1));
+        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x70, accent.R, accent.G, accent.B), 0));
+        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x10, accent.R, accent.G, accent.B), 1));
         fill.Freeze();
         FillBrush = fill;
 
-        BaselineBrush = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+        BaselineBrush = new SolidColorBrush(EditorTheme.Current?.GetColor("SpectrumLine")
+            ?? Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
         BaselineBrush.Freeze();
     }
 

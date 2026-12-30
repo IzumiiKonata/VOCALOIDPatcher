@@ -255,7 +255,8 @@ internal sealed class PitchLabelLayer : FrameworkElement
 
     private static Brush CreateBrush()
     {
-        var brush = new SolidColorBrush(Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF));
+        var brush = new SolidColorBrush(UI.EditorTheme.Current?.GetColor("NotePitch")
+            ?? Color.FromArgb(0xF0, 0xFF, 0xFF, 0xFF));
         brush.Freeze();
         return brush;
     }

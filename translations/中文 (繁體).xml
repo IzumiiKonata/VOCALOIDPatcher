@@ -1516,4 +1516,30 @@ VOCALOID7 將以 Lite 版本啟動。</value></data>
   <data name="VOCALOIDPatcher_Debug_SkipPartRedraw_Failed" xml:space="preserve"><value>同軌換樂段快速重繪失敗,回退完整重繪: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_SmoothPlayhead_Failed" xml:space="preserve"><value>平滑播放指示條更新失敗,回退計時器: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_Wpf_KeyNotFound" xml:space="preserve"><value>Key not found: {0}</value></data>
+  <data name="VOCALOIDPatcher_Theme_Title" xml:space="preserve"><value>主題</value></data>
+  <data name="VOCALOIDPatcher_Theme_Default" xml:space="preserve"><value>編輯器預設</value></data>
+  <data name="VOCALOIDPatcher_Theme_White" xml:space="preserve"><value>白色</value></data>
+  <data name="VOCALOIDPatcher_Theme_Apply" xml:space="preserve"><value>套用</value></data>
+  <data name="VOCALOIDPatcher_Theme_Copy" xml:space="preserve"><value>建立副本</value></data>
+  <data name="VOCALOIDPatcher_Theme_Folder" xml:space="preserve"><value>開啟資料夾</value></data>
+  <data name="VOCALOIDPatcher_Theme_Reload" xml:space="preserve"><value>重新整理</value></data>
+  <data name="VOCALOIDPatcher_Theme_Hint" xml:space="preserve"><value>修改副本中的 theme.json，重新整理即可預覽。套用後請重新啟動編輯器。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Saved" xml:space="preserve"><value>主題已儲存，重新啟動編輯器後生效。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Error" xml:space="preserve"><value>無法載入主題。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Accent" xml:space="preserve"><value>強調色</value></data>
+  <data name="VOCALOIDPatcher_Theme_Toolbar" xml:space="preserve"><value>工具列</value></data>
+  <data name="VOCALOIDPatcher_Theme_Canvas" xml:space="preserve"><value>鋼琴捲簾</value></data>
+  <data name="VOCALOIDPatcher_Theme_BlackKeyRow" xml:space="preserve"><value>黑鍵列</value></data>
+  <data name="VOCALOIDPatcher_Theme_Grid" xml:space="preserve"><value>網格線</value></data>
+  <data name="VOCALOIDPatcher_Theme_Measure" xml:space="preserve"><value>小節線</value></data>
+  <data name="VOCALOIDPatcher_Theme_Text" xml:space="preserve"><value>文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Panel" xml:space="preserve"><value>面板</value></data>
+  <data name="VOCALOIDPatcher_Theme_Menu" xml:space="preserve"><value>選單</value></data>
+  <data name="VOCALOIDPatcher_Theme_MenuText" xml:space="preserve"><value>選單文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Header" xml:space="preserve"><value>音軌標題</value></data>
+  <data name="VOCALOIDPatcher_Theme_Selection" xml:space="preserve"><value>選取項目</value></data>
+  <data name="VOCALOIDPatcher_Theme_Button" xml:space="preserve"><value>按鈕</value></data>
+  <data name="VOCALOIDPatcher_Theme_Border" xml:space="preserve"><value>邊框</value></data>
+  <data name="VOCALOIDPatcher_Theme_Edited" xml:space="preserve"><value>套用修改時會儲存為新副本，重新啟動編輯器後生效。</value></data>
+  <data name="VOCALOIDPatcher_Theme_InvalidColor" xml:space="preserve"><value>請輸入 #RRGGBB 或 #AARRGGBB。</value></data>
 </root>

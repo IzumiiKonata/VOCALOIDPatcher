@@ -43,6 +43,7 @@ $root     = Split-Path -Parent $PSScriptRoot
 $dllSrc   = Join-Path $root 'VOCALOIDPatcher\bin\Release\net10.0-windows\out\Microsoft.Xaml.Behaviors.dll'
 $mapSrc   = Join-Path $root 'HardcodedPropertyMap.xml'
 $transSrc = Join-Path $root 'translations'
+$themeSrc = Join-Path $root 'themes'
 
 $dllDst   = Join-Path $Editor 'Microsoft.Xaml.Behaviors.dll'
 $bakDst   = Join-Path $Editor 'Microsoft.Xaml.Behaviors.dll.bak'
@@ -54,6 +55,7 @@ if (-not (Test-Path $dllSrc)) {
 if (-not (Test-Path $Editor))   { Fail "Editor directory not found: $Editor" }
 if (-not (Test-Path $mapSrc))   { Fail "Not found: $mapSrc" }
 if (-not (Test-Path $transSrc)) { Fail "Not found: $transSrc" }
+if (-not (Test-Path $themeSrc)) { Fail "Not found: $themeSrc" }
 
 Write-Host "Editor: $Editor"
 Write-Host ''
@@ -91,6 +93,13 @@ New-Item -ItemType SymbolicLink -Path $transLink -Target $transSrc | Out-Null
 Write-Host "Linked $transLink"
 
 $analysisSrc = Join-Path (Split-Path -Parent $dllSrc) 'VOCALOIDPatcher\ChordAnalysis'
+$themeLink = Join-Path $patchDir 'themes'
+if (Test-Path $themeLink) {
+    if (-not (Is-ReparsePoint $themeLink)) { Fail "Existing themes directory: $themeLink" }
+    Remove-Link $themeLink
+}
+New-Item -ItemType SymbolicLink -Path $themeLink -Target $themeSrc | Out-Null
+Write-Host "Linked $themeLink"
 $analysisLink = Join-Path $patchDir 'ChordAnalysis'
 if (Test-Path $analysisSrc) {
     if (Test-Path $analysisLink) {

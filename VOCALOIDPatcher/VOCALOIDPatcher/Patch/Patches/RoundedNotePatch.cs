@@ -102,6 +102,9 @@ public class RoundedNotePatch : PatchBase
         if (!TryGetTrackColor(note, out var color))
             return note.Background;
 
+        if (UI.EditorTheme.Current?.Dark == false && UI.EditorTheme.OverridesEditor)
+            return TrackBrushCache.Get(UI.EditorContentTheme.Tint(color, selected ? .34 : .52));
+
         byte r, g, b;
         if (selected)
         {

@@ -1520,4 +1520,30 @@ Puede ajustar para cada pista el volumen, la distribución izquierda-derecha (pa
   <data name="VOCALOIDPatcher_Debug_SkipPartRedraw_Failed" xml:space="preserve"><value>Error en el redibujado rápido de partes de la misma pista, se recurre al redibujado completo: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_SmoothPlayhead_Failed" xml:space="preserve"><value>Error en la actualización suave del cursor de reproducción, se recurre al temporizador: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_Wpf_KeyNotFound" xml:space="preserve"><value>Clave no encontrada: {0}</value></data>
+  <data name="VOCALOIDPatcher_Theme_Title" xml:space="preserve"><value>Tema</value></data>
+  <data name="VOCALOIDPatcher_Theme_Default" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="VOCALOIDPatcher_Theme_White" xml:space="preserve"><value>Blanco</value></data>
+  <data name="VOCALOIDPatcher_Theme_Apply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="VOCALOIDPatcher_Theme_Copy" xml:space="preserve"><value>Crear copia</value></data>
+  <data name="VOCALOIDPatcher_Theme_Folder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="VOCALOIDPatcher_Theme_Reload" xml:space="preserve"><value>Recargar</value></data>
+  <data name="VOCALOIDPatcher_Theme_Hint" xml:space="preserve"><value>Edita el archivo theme.json de una copia y recarga para ver la vista previa. Aplica el tema y reinicia el editor.</value></data>
+  <data name="VOCALOIDPatcher_Theme_Saved" xml:space="preserve"><value>Tema guardado. Reinicia el editor para aplicarlo.</value></data>
+  <data name="VOCALOIDPatcher_Theme_Error" xml:space="preserve"><value>No se pudo cargar el tema.</value></data>
+  <data name="VOCALOIDPatcher_Theme_Accent" xml:space="preserve"><value>Acento</value></data>
+  <data name="VOCALOIDPatcher_Theme_Toolbar" xml:space="preserve"><value>Barra de herramientas</value></data>
+  <data name="VOCALOIDPatcher_Theme_Canvas" xml:space="preserve"><value>Piano roll</value></data>
+  <data name="VOCALOIDPatcher_Theme_BlackKeyRow" xml:space="preserve"><value>Teclas negras</value></data>
+  <data name="VOCALOIDPatcher_Theme_Grid" xml:space="preserve"><value>Cuadrícula</value></data>
+  <data name="VOCALOIDPatcher_Theme_Measure" xml:space="preserve"><value>Compases</value></data>
+  <data name="VOCALOIDPatcher_Theme_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="VOCALOIDPatcher_Theme_Panel" xml:space="preserve"><value>Paneles</value></data>
+  <data name="VOCALOIDPatcher_Theme_Menu" xml:space="preserve"><value>Menú</value></data>
+  <data name="VOCALOIDPatcher_Theme_MenuText" xml:space="preserve"><value>Texto del menú</value></data>
+  <data name="VOCALOIDPatcher_Theme_Header" xml:space="preserve"><value>Cabecera de pista</value></data>
+  <data name="VOCALOIDPatcher_Theme_Selection" xml:space="preserve"><value>Selección</value></data>
+  <data name="VOCALOIDPatcher_Theme_Button" xml:space="preserve"><value>Botones</value></data>
+  <data name="VOCALOIDPatcher_Theme_Border" xml:space="preserve"><value>Bordes</value></data>
+  <data name="VOCALOIDPatcher_Theme_Edited" xml:space="preserve"><value>Los cambios se guardan como una copia nueva. Reinicia el editor para aplicarlos.</value></data>
+  <data name="VOCALOIDPatcher_Theme_InvalidColor" xml:space="preserve"><value>Introduce #RRGGBB o #AARRGGBB.</value></data>
 </root>

@@ -80,6 +80,7 @@ public static class Patcher
         ConsoleHelper.InitConsole();
 
         TranslationManager.Initialize();
+        InstallFeature(nameof(EditorTheme), () => EditorTheme.Install(_harmony));
 
         Debug.Print(TranslationManager.Tr("VOCALOIDPatcher_Debug_Patcher_Started"));
         Debug.Print(TranslationManager.Tr("VOCALOIDPatcher_Debug_Patcher_Version", Version));

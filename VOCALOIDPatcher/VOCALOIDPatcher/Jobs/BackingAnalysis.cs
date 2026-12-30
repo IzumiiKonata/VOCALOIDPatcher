@@ -9,7 +9,7 @@ namespace VOCALOIDPatcher.Jobs;
 
 internal record Backing(string Path, double Origin, double Begin, double End, string Name);
 internal record Analysis(double[][] Chroma, double[][] Beats, double[][] Bass, double Bpm, double FirstBeat,
-    double[][]? ChordScores = null, double[][]? Upper = null, string?[]? Chordino = null);
+    double[][]? Upper = null, string?[]? Chordino = null);
 internal record AnalysisRequest(Backing Audio, Bar[] Bars);
 
 internal static class BackingAnalysis
@@ -140,7 +140,7 @@ internal static class BackingAnalysis
     }
 
     internal static Analysis Read(Backing backing, Bar[] bars, CancellationToken token,
-        Action<float[], int, double>? model = null)
+        Func<float[], int, double, string?[]?>? transcribe = null)
     {
         using var stream = new FileStream(backing.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         var wave = Header(stream);
@@ -156,7 +156,7 @@ internal static class BackingAnalysis
         var samples = new float[Size];
         var spectrum = new float[Size / 2];
         var bytes = new byte[Hop * stride * decimation];
-        var mono = model == null ? null : new List<float>();
+        var mono = transcribe == null ? null : new List<float>();
         var energy = new List<double>();
         var chroma = bars.Select(_ => new double[12]).ToArray();
         var boundaries = Bar.Boundaries(bars);
@@ -259,9 +259,8 @@ internal static class BackingAnalysis
             throw new InvalidDataException("No tonal audio");
         energy.RemoveRange(energy.Count - Size / (2 * Hop), Size / (2 * Hop));
         var (bpm, firstBeat) = FindBeat(energy, step);
-        if (mono != null)
-            model!(mono.ToArray(), rate, origin);
-        return new Analysis(chroma, beats, bass, bpm, origin + firstBeat, Upper: upper);
+        var chords = mono == null ? null : transcribe!(mono.ToArray(), rate, origin);
+        return new Analysis(chroma, beats, bass, bpm, origin + firstBeat, Upper: upper, Chordino: chords);
     }
 
     private static (double Bpm, double Beat) FindBeat(List<double> levels, double step)

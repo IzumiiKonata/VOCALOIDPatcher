@@ -1,15 +1,55 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <UsingTask TaskName="StripHarmonyResources" TaskFactory="RoslynCodeTaskFactory"
+               AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+        <ParameterGroup>
+            <Source ParameterType="System.String" Required="true" />
+            <Destination ParameterType="System.String" Required="true" />
+        </ParameterGroup>
+        <Task>
+            <Reference Include="$(PkgMono_Cecil)/lib/netstandard2.0/Mono.Cecil.dll" />
+            <Using Namespace="Mono.Cecil" />
+            <Code Type="Fragment" Language="cs"><![CDATA[
+                using (var assembly = AssemblyDefinition.ReadAssembly(Source))
+                {
+                    var resources = assembly.MainModule.Resources;
+                    for (int i = resources.Count - 1; i >= 0; i--)
+                    {
+                        string name = resources[i].Name;
+                        if (name.StartsWith("exhelper_linux_", StringComparison.Ordinal) ||
+                            name.StartsWith("exhelper_macos_", StringComparison.Ordinal))
+                            resources.RemoveAt(i);
+                    }
+                    assembly.Write(Destination);
+                }
+            ]]></Code>
+        </Task>
+    </UsingTask>
+
     <Target Name="ILRepacker" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+        <StripHarmonyResources Source="$(TargetDir)0Harmony.dll" Destination="$(IntermediateOutputPath)0Harmony.dll" />
+        <PropertyGroup>
+            <ChordBin>$(ProjectDir)..\ChordAnalysis\bin\$(Configuration)\net10.0\win-x64</ChordBin>
+            <ChordOutput>$(TargetDir)out\VOCALOIDPatcher\ChordAnalysis</ChordOutput>
+        </PropertyGroup>
         <ItemGroup>
-            <ChordFiles Include="$(ProjectDir)..\ChordAnalysis\bin\$(Configuration)\net10.0\win-x64\**\*" Exclude="**\*.pdb;**\*.lib"/>
+            <ChordFiles Include="$(ChordBin)\ChordAnalysis.exe;$(ChordBin)\ChordAnalysis.dll;$(ChordBin)\ChordAnalysis.*.json"/>
+            <ChordRuntime Include="$(ProjectDir)..\ChordAnalysis\Runtime\*"/>
+            <ThemeFiles Include="$(ProjectDir)..\themes\**\*"/>
+            <ObsoleteChordFiles Include="$(ChordOutput)\*onnx*;$(ChordOutput)\System.Numerics.Tensors.dll;$(ChordOutput)\Models\*"/>
+            <ObsoleteChordFiles Include="$(ChordOutput)\Runtime\sonic-annotator.exe;$(ChordOutput)\Runtime\Qt6*.dll;$(ChordOutput)\Runtime\libsndfile-1.dll"/>
+            <ObsoleteChordFiles Include="$(ChordOutput)\Runtime\msvcp140.dll;$(ChordOutput)\Runtime\vcruntime140*.dll"/>
+            <ObsoleteChordFiles Include="$(ChordOutput)\Runtime\CITATION.txt;$(ChordOutput)\Runtime\COPYING.txt;$(ChordOutput)\Runtime\README.txt;$(ChordOutput)\Runtime\CHANGELOG.txt"/>
             <InputAssemblies Include="$(TargetDir)Microsoft.Xaml.Behaviors.dll"/>
-            <InputAssemblies Include="$(TargetDir)0Harmony.dll"/>
+            <InputAssemblies Include="$(IntermediateOutputPath)0Harmony.dll"/>
             <InputAssemblies Include="$(TargetDir)ToolGood.Words.Pinyin.dll"/>
             <InputAssemblies Include="$(TargetDir)YamlDotNet.dll"/>
             <InputAssemblies Include="$(TargetDir)ZstdSharp.dll"/>
         </ItemGroup>
-        <Copy SourceFiles="@(ChordFiles)" DestinationFiles="@(ChordFiles->'$(TargetDir)out\VOCALOIDPatcher\ChordAnalysis\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+        <Delete Files="@(ObsoleteChordFiles)" />
+        <Copy SourceFiles="@(ChordFiles)" DestinationFolder="$(ChordOutput)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="@(ChordRuntime)" DestinationFolder="$(ChordOutput)\Runtime" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="@(ThemeFiles)" DestinationFiles="@(ThemeFiles->'$(TargetDir)out\VOCALOIDPatcher\themes\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
 
         <ILRepack
             AttributeFile="$(TargetDir)Microsoft.Xaml.Behaviors.dll"

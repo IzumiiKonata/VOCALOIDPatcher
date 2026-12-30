@@ -13,14 +13,14 @@ using VOCALOIDPatcher.Utils;
 
 namespace VOCALOIDPatcher.UI;
 
-public class SettingsWindow : Window
+public partial class SettingsWindow : Window
 {
     private const string GitHubUrl = "https://github.com/IzumiiKonata/VOCALOIDPatcher";
     private const string AuthorUrl = "https://space.bilibili.com/357605683";
 
     private static readonly int[] AutoSaveIntervals = { 1, 3, 5, 10, 15, 30 };
 
-    private static readonly Brush NavBrush        = DarkTheme.Frozen(Color.FromRgb(0x2D, 0x2D, 0x30));
+    private static readonly Brush NavBrush        = DarkTheme.Navigation;
     private static readonly Brush ForegroundBrush = DarkTheme.Foreground;
     private static readonly Brush MutedBrush      = DarkTheme.Muted;
     private static readonly Brush AccentBrush     = DarkTheme.Accent;
@@ -74,7 +74,8 @@ public class SettingsWindow : Window
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
 
-        ApplyTheme();
+        DarkTheme.Apply(this);
+        DarkTheme.Apply(this, "Settings.xaml");
         BuildUi();
 
         WpfTranslationPatch.MarkUntranslatable(this);
@@ -86,7 +87,7 @@ public class SettingsWindow : Window
             UpdateChecker.UpdateAvailable -= OnUpdateAvailable;
         };
 
-        SourceInitialized += (_, _) => DarkTheme.EnableDarkTitleBar(this);
+        SourceInitialized += (_, _) => DarkTheme.ApplyTitleBar(this);
         Loaded += (_, _) => PlayEntrance();
 
         ApplyLocalization();
@@ -130,6 +131,7 @@ public class SettingsWindow : Window
         List<(string, UIElement)> result = new() {
             ("VOCALOIDPatcher_Settings_Category_General", BuildGeneralPanel()),
             ("VOCALOIDPatcher_Settings_Category_Layout", BuildLayoutPanel()),
+            ("VOCALOIDPatcher_Theme_Title", BuildThemePanel()),
             ("VOCALOIDPatcher_Settings_Category_Pianoroll", BuildPianorollPanel()),
             ("VOCALOIDPatcher_Settings_Category_Widgets", BuildWidgetsPanel()),
             ("VOCALOIDPatcher_Settings_Category_Other", BuildOtherPanel())
@@ -246,6 +248,8 @@ public class SettingsWindow : Window
                 LayoutPatch.ApplyInspectorOnRight(Settings.InspectorOnRight);
             });
 
+        if (EditorTheme.OverridesEditor)
+            v6Toolbar.IsEnabled = false;
         panel.Children.Add(v6Toolbar);
         panel.Children.Add(inspectorOnRight);
 
@@ -809,345 +813,4 @@ public class SettingsWindow : Window
             t.BeginAnimation(TranslateTransform.YProperty,
                 new DoubleAnimation(10, 0, new Duration(TimeSpan.FromMilliseconds(260))) { EasingFunction = ease });
     }
-
-    private void ApplyTheme()
-    {
-        DarkTheme.AddStyle(this, typeof(ListBoxItem), NavItemStyle);
-        DarkTheme.AddStyle(this, typeof(CheckBox), ToggleSwitchStyle);
-        DarkTheme.AddStyle(this, typeof(ComboBox), ComboBoxStyle);
-        DarkTheme.AddStyle(this, typeof(ComboBoxItem), ComboBoxItemStyle);
-        DarkTheme.AddStyle(this, typeof(Slider), SliderStyle);
-        DarkTheme.AddStyle(this, typeof(Button), ButtonStyle);
-        DarkTheme.AddStyle(this, typeof(System.Windows.Controls.Primitives.ScrollBar), ScrollBarStyle);
-    }
-
-    private const string Ns =
-        "xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
-        "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'";
-
-    private static readonly string NavItemStyle = $@"
-<Style {Ns} TargetType='ListBoxItem'>
-  <Setter Property='Foreground' Value='#A0A0A0'/>
-  <Setter Property='FontSize' Value='13'/>
-  <Setter Property='Cursor' Value='Hand'/>
-  <Setter Property='HorizontalContentAlignment' Value='Stretch'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='ListBoxItem'>
-        <Border Margin='6,1'>
-          <Grid>
-            <Border x:Name='selBg' CornerRadius='8' Background='#3277A0' Opacity='0'/>
-            <Border x:Name='hoverBg' CornerRadius='8' Background='#35353A' Opacity='0'/>
-            <ContentPresenter VerticalAlignment='Center' Margin='14,9'/>
-          </Grid>
-        </Border>
-        <ControlTemplate.Triggers>
-          <Trigger Property='IsMouseOver' Value='True'>
-            <Trigger.EnterActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='hoverBg' Storyboard.TargetProperty='Opacity' To='1' Duration='0:0:0.16'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.EnterActions>
-            <Trigger.ExitActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='hoverBg' Storyboard.TargetProperty='Opacity' To='0' Duration='0:0:0.16'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.ExitActions>
-          </Trigger>
-          <Trigger Property='IsSelected' Value='True'>
-            <Setter Property='Foreground' Value='#FFFFFF'/>
-            <Trigger.EnterActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='selBg' Storyboard.TargetProperty='Opacity' To='1' Duration='0:0:0.22'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.EnterActions>
-            <Trigger.ExitActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='selBg' Storyboard.TargetProperty='Opacity' To='0' Duration='0:0:0.18'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.ExitActions>
-          </Trigger>
-        </ControlTemplate.Triggers>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string ToggleSwitchStyle = $@"
-<Style {Ns} TargetType='CheckBox'>
-  <Setter Property='Foreground' Value='#C8C8C8'/>
-  <Setter Property='FontSize' Value='13'/>
-  <Setter Property='Cursor' Value='Hand'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='CheckBox'>
-        <Grid Background='Transparent'>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width='Auto'/>
-            <ColumnDefinition Width='*'/>
-          </Grid.ColumnDefinitions>
-          <Border Width='42' Height='22' CornerRadius='11' VerticalAlignment='Center'>
-            <Border.Background><SolidColorBrush x:Name='trackBrush' Color='#45454D'/></Border.Background>
-            <Border Width='16' Height='16' CornerRadius='8' HorizontalAlignment='Left' Margin='3,0,0,0'>
-              <Border.Background><SolidColorBrush x:Name='thumbBrush' Color='#D0D0D6'/></Border.Background>
-              <Border.RenderTransform><TranslateTransform x:Name='thumbT' X='0'/></Border.RenderTransform>
-              <Border.Effect><DropShadowEffect BlurRadius='4' ShadowDepth='0' Opacity='0.35' Color='#000000'/></Border.Effect>
-            </Border>
-          </Border>
-          <ContentPresenter Grid.Column='1' VerticalAlignment='Center' Margin='12,0,0,0' RecognizesAccessKey='True'/>
-        </Grid>
-        <ControlTemplate.Triggers>
-          <Trigger Property='IsChecked' Value='True'>
-            <Trigger.EnterActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='thumbT' Storyboard.TargetProperty='X' To='20' Duration='0:0:0.22'>
-                  <DoubleAnimation.EasingFunction><CubicEase EasingMode='EaseInOut'/></DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <ColorAnimation Storyboard.TargetName='trackBrush' Storyboard.TargetProperty='Color' To='#29ABE2' Duration='0:0:0.22'/>
-                <ColorAnimation Storyboard.TargetName='thumbBrush' Storyboard.TargetProperty='Color' To='#FFFFFF' Duration='0:0:0.22'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.EnterActions>
-            <Trigger.ExitActions>
-              <BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName='thumbT' Storyboard.TargetProperty='X' To='0' Duration='0:0:0.22'>
-                  <DoubleAnimation.EasingFunction><CubicEase EasingMode='EaseInOut'/></DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <ColorAnimation Storyboard.TargetName='trackBrush' Storyboard.TargetProperty='Color' To='#45454D' Duration='0:0:0.22'/>
-                <ColorAnimation Storyboard.TargetName='thumbBrush' Storyboard.TargetProperty='Color' To='#D0D0D6' Duration='0:0:0.22'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.ExitActions>
-          </Trigger>
-          <Trigger Property='IsEnabled' Value='False'>
-            <Setter Property='Opacity' Value='0.4'/>
-          </Trigger>
-        </ControlTemplate.Triggers>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string ComboBoxStyle = $@"
-<Style {Ns} TargetType='ComboBox'>
-  <Setter Property='Foreground' Value='#C8C8C8'/>
-  <Setter Property='FontSize' Value='13'/>
-  <Setter Property='Height' Value='34'/>
-  <Setter Property='Cursor' Value='Hand'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='ComboBox'>
-        <Grid>
-          <ToggleButton Focusable='False' ClickMode='Press'
-                        IsChecked='{{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={{RelativeSource TemplatedParent}}}}'>
-            <ToggleButton.Template>
-              <ControlTemplate TargetType='ToggleButton'>
-                <Border CornerRadius='8' BorderThickness='1'>
-                  <Border.Background><SolidColorBrush Color='#2A2A2E'/></Border.Background>
-                  <Border.BorderBrush><SolidColorBrush x:Name='bb' Color='#3F3F46'/></Border.BorderBrush>
-                  <Path HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,12,0'
-                        Data='M0,0 L8,0 L4,5 Z' Fill='#A0A0A0'/>
-                </Border>
-                <ControlTemplate.Triggers>
-                  <Trigger Property='IsMouseOver' Value='True'>
-                    <Trigger.EnterActions>
-                      <BeginStoryboard><Storyboard>
-                        <ColorAnimation Storyboard.TargetName='bb' Storyboard.TargetProperty='Color' To='#29ABE2' Duration='0:0:0.18'/>
-                      </Storyboard></BeginStoryboard>
-                    </Trigger.EnterActions>
-                    <Trigger.ExitActions>
-                      <BeginStoryboard><Storyboard>
-                        <ColorAnimation Storyboard.TargetName='bb' Storyboard.TargetProperty='Color' To='#3F3F46' Duration='0:0:0.18'/>
-                      </Storyboard></BeginStoryboard>
-                    </Trigger.ExitActions>
-                  </Trigger>
-                </ControlTemplate.Triggers>
-              </ControlTemplate>
-            </ToggleButton.Template>
-          </ToggleButton>
-          <ContentPresenter IsHitTestVisible='False' Margin='12,0,30,0'
-                            VerticalAlignment='Center' HorizontalAlignment='Left'
-                            Content='{{TemplateBinding SelectionBoxItem}}'
-                            ContentTemplate='{{TemplateBinding SelectionBoxItemTemplate}}'
-                            ContentStringFormat='{{TemplateBinding SelectionBoxItemStringFormat}}'/>
-          <Popup x:Name='PART_Popup' Placement='Bottom' AllowsTransparency='True' Focusable='False'
-                 IsOpen='{{TemplateBinding IsDropDownOpen}}' PopupAnimation='Fade'>
-            <Border MinWidth='{{TemplateBinding ActualWidth}}' MaxHeight='{{TemplateBinding MaxDropDownHeight}}'
-                    CornerRadius='8' Background='#252528' BorderBrush='#3F3F46' BorderThickness='1'
-                    Margin='0,4,0,6' Padding='0,5' SnapsToDevicePixels='True'>
-              <Border.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.5' Color='#000000'/></Border.Effect>
-              <ScrollViewer SnapsToDevicePixels='True'>
-                <ItemsPresenter KeyboardNavigation.DirectionalNavigation='Contained'/>
-              </ScrollViewer>
-            </Border>
-          </Popup>
-        </Grid>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string ComboBoxItemStyle = $@"
-<Style {Ns} TargetType='ComboBoxItem'>
-  <Setter Property='Foreground' Value='#C8C8C8'/>
-  <Setter Property='Padding' Value='12,8'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='ComboBoxItem'>
-        <Border CornerRadius='6' Margin='5,2' Padding='{{TemplateBinding Padding}}'>
-          <Border.Background><SolidColorBrush x:Name='bg' Color='#003277A0'/></Border.Background>
-          <ContentPresenter/>
-        </Border>
-        <ControlTemplate.Triggers>
-          <Trigger Property='IsHighlighted' Value='True'>
-            <Setter Property='Foreground' Value='#FFFFFF'/>
-            <Trigger.EnterActions>
-              <BeginStoryboard><Storyboard>
-                <ColorAnimation Storyboard.TargetName='bg' Storyboard.TargetProperty='Color' To='#FF3277A0' Duration='0:0:0.12'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.EnterActions>
-            <Trigger.ExitActions>
-              <BeginStoryboard><Storyboard>
-                <ColorAnimation Storyboard.TargetName='bg' Storyboard.TargetProperty='Color' To='#003277A0' Duration='0:0:0.12'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.ExitActions>
-          </Trigger>
-        </ControlTemplate.Triggers>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string SliderStyle = $@"
-<Style {Ns} TargetType='Slider'>
-  <Setter Property='Height' Value='24'/>
-  <Setter Property='Cursor' Value='Hand'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='Slider'>
-        <Grid VerticalAlignment='Center'>
-          <Border Height='4' CornerRadius='2' Background='#3F3F46' VerticalAlignment='Center'/>
-          <Track x:Name='PART_Track'>
-            <Track.DecreaseRepeatButton>
-              <RepeatButton Focusable='False' Command='{{x:Static Slider.DecreaseLarge}}'>
-                <RepeatButton.Template>
-                  <ControlTemplate TargetType='RepeatButton'>
-                    <Border Height='4' CornerRadius='2' Background='#29ABE2' VerticalAlignment='Center'/>
-                  </ControlTemplate>
-                </RepeatButton.Template>
-              </RepeatButton>
-            </Track.DecreaseRepeatButton>
-            <Track.IncreaseRepeatButton>
-              <RepeatButton Focusable='False' Command='{{x:Static Slider.IncreaseLarge}}'>
-                <RepeatButton.Template>
-                  <ControlTemplate TargetType='RepeatButton'>
-                    <Border Background='#00000000'/>
-                  </ControlTemplate>
-                </RepeatButton.Template>
-              </RepeatButton>
-            </Track.IncreaseRepeatButton>
-            <Track.Thumb>
-              <Thumb Focusable='False'>
-                <Thumb.Template>
-                  <ControlTemplate TargetType='Thumb'>
-                    <Ellipse Width='14' Height='14' Fill='#FFFFFF'>
-                      <Ellipse.Effect><DropShadowEffect BlurRadius='4' ShadowDepth='0' Opacity='0.4' Color='#000000'/></Ellipse.Effect>
-                    </Ellipse>
-                  </ControlTemplate>
-                </Thumb.Template>
-              </Thumb>
-            </Track.Thumb>
-          </Track>
-        </Grid>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string ButtonStyle = $@"
-<Style {Ns} TargetType='Button'>
-  <Setter Property='Foreground' Value='#C8C8C8'/>
-  <Setter Property='FontSize' Value='13'/>
-  <Setter Property='Height' Value='34'/>
-  <Setter Property='Padding' Value='18,0'/>
-  <Setter Property='Cursor' Value='Hand'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='Button'>
-        <Border x:Name='bd' CornerRadius='8' BorderThickness='1' Padding='{{TemplateBinding Padding}}'>
-          <Border.Background><SolidColorBrush x:Name='bg' Color='#2A2A2E'/></Border.Background>
-          <Border.BorderBrush><SolidColorBrush x:Name='bb' Color='#3F3F46'/></Border.BorderBrush>
-          <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center' RecognizesAccessKey='True'/>
-        </Border>
-        <ControlTemplate.Triggers>
-          <Trigger Property='IsMouseOver' Value='True'>
-            <Setter Property='Foreground' Value='#FFFFFF'/>
-            <Trigger.EnterActions>
-              <BeginStoryboard><Storyboard>
-                <ColorAnimation Storyboard.TargetName='bb' Storyboard.TargetProperty='Color' To='#29ABE2' Duration='0:0:0.18'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.EnterActions>
-            <Trigger.ExitActions>
-              <BeginStoryboard><Storyboard>
-                <ColorAnimation Storyboard.TargetName='bb' Storyboard.TargetProperty='Color' To='#3F3F46' Duration='0:0:0.18'/>
-              </Storyboard></BeginStoryboard>
-            </Trigger.ExitActions>
-          </Trigger>
-          <Trigger Property='IsPressed' Value='True'>
-            <Setter TargetName='bd' Property='Background' Value='#232327'/>
-          </Trigger>
-          <Trigger Property='IsEnabled' Value='False'>
-            <Setter Property='Opacity' Value='0.4'/>
-          </Trigger>
-        </ControlTemplate.Triggers>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
-
-    private static readonly string ScrollBarStyle = $@"
-<Style {Ns} TargetType='ScrollBar'>
-  <Setter Property='Width' Value='10'/>
-  <Setter Property='MinWidth' Value='10'/>
-  <Setter Property='Background' Value='Transparent'/>
-  <Setter Property='Template'>
-    <Setter.Value>
-      <ControlTemplate TargetType='ScrollBar'>
-        <Grid Background='Transparent'>
-          <Track x:Name='PART_Track' IsDirectionReversed='True'>
-            <Track.DecreaseRepeatButton>
-              <RepeatButton Focusable='False' Command='{{x:Static ScrollBar.PageUpCommand}}'>
-                <RepeatButton.Template>
-                  <ControlTemplate TargetType='RepeatButton'><Border Background='Transparent'/></ControlTemplate>
-                </RepeatButton.Template>
-              </RepeatButton>
-            </Track.DecreaseRepeatButton>
-            <Track.IncreaseRepeatButton>
-              <RepeatButton Focusable='False' Command='{{x:Static ScrollBar.PageDownCommand}}'>
-                <RepeatButton.Template>
-                  <ControlTemplate TargetType='RepeatButton'><Border Background='Transparent'/></ControlTemplate>
-                </RepeatButton.Template>
-              </RepeatButton>
-            </Track.IncreaseRepeatButton>
-            <Track.Thumb>
-              <Thumb Focusable='False'>
-                <Thumb.Template>
-                  <ControlTemplate TargetType='Thumb'>
-                    <Border x:Name='tb' CornerRadius='5' Margin='2,2' MinHeight='28' Background='#48FFFFFF'/>
-                    <ControlTemplate.Triggers>
-                      <Trigger Property='IsMouseOver' Value='True'>
-                        <Setter TargetName='tb' Property='Background' Value='#80FFFFFF'/>
-                      </Trigger>
-                      <Trigger Property='IsDragging' Value='True'>
-                        <Setter TargetName='tb' Property='Background' Value='#A0FFFFFF'/>
-                      </Trigger>
-                    </ControlTemplate.Triggers>
-                  </ControlTemplate>
-                </Thumb.Template>
-              </Thumb>
-            </Track.Thumb>
-          </Track>
-        </Grid>
-      </ControlTemplate>
-    </Setter.Value>
-  </Setter>
-</Style>";
 }

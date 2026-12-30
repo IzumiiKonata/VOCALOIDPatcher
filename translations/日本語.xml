@@ -1528,4 +1528,30 @@ HARD/NORMAL/SOFT の3つのモードから選択できます。</value></data>
   <data name="VOCALOIDPatcher_Debug_SkipPartRedraw_Failed" xml:space="preserve"><value>同一トラック内パート切替の高速再描画に失敗, 完全再描画にフォールバック: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_SmoothPlayhead_Failed" xml:space="preserve"><value>再生位置ラインのスムーズ更新に失敗, タイマーにフォールバック: {0}</value></data>
   <data name="VOCALOIDPatcher_Debug_Wpf_KeyNotFound" xml:space="preserve"><value>Key not found: {0}</value></data>
+  <data name="VOCALOIDPatcher_Theme_Title" xml:space="preserve"><value>テーマ</value></data>
+  <data name="VOCALOIDPatcher_Theme_Default" xml:space="preserve"><value>エディターの既定</value></data>
+  <data name="VOCALOIDPatcher_Theme_White" xml:space="preserve"><value>ホワイト</value></data>
+  <data name="VOCALOIDPatcher_Theme_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="VOCALOIDPatcher_Theme_Copy" xml:space="preserve"><value>コピーを作成</value></data>
+  <data name="VOCALOIDPatcher_Theme_Folder" xml:space="preserve"><value>フォルダーを開く</value></data>
+  <data name="VOCALOIDPatcher_Theme_Reload" xml:space="preserve"><value>再読み込み</value></data>
+  <data name="VOCALOIDPatcher_Theme_Hint" xml:space="preserve"><value>コピーの theme.json を編集し、再読み込みでプレビューします。適用後にエディターを再起動してください。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Saved" xml:space="preserve"><value>テーマを保存しました。エディターを再起動してください。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Error" xml:space="preserve"><value>テーマを読み込めませんでした。</value></data>
+  <data name="VOCALOIDPatcher_Theme_Accent" xml:space="preserve"><value>アクセント</value></data>
+  <data name="VOCALOIDPatcher_Theme_Toolbar" xml:space="preserve"><value>ツールバー</value></data>
+  <data name="VOCALOIDPatcher_Theme_Canvas" xml:space="preserve"><value>ピアノロール</value></data>
+  <data name="VOCALOIDPatcher_Theme_BlackKeyRow" xml:space="preserve"><value>黒鍵の行</value></data>
+  <data name="VOCALOIDPatcher_Theme_Grid" xml:space="preserve"><value>グリッド</value></data>
+  <data name="VOCALOIDPatcher_Theme_Measure" xml:space="preserve"><value>小節線</value></data>
+  <data name="VOCALOIDPatcher_Theme_Text" xml:space="preserve"><value>文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Panel" xml:space="preserve"><value>パネル</value></data>
+  <data name="VOCALOIDPatcher_Theme_Menu" xml:space="preserve"><value>メニュー</value></data>
+  <data name="VOCALOIDPatcher_Theme_MenuText" xml:space="preserve"><value>メニューの文字</value></data>
+  <data name="VOCALOIDPatcher_Theme_Header" xml:space="preserve"><value>トラック見出し</value></data>
+  <data name="VOCALOIDPatcher_Theme_Selection" xml:space="preserve"><value>選択項目</value></data>
+  <data name="VOCALOIDPatcher_Theme_Button" xml:space="preserve"><value>ボタン</value></data>
+  <data name="VOCALOIDPatcher_Theme_Border" xml:space="preserve"><value>枠線</value></data>
+  <data name="VOCALOIDPatcher_Theme_Edited" xml:space="preserve"><value>変更は新しいコピーとして保存されます。適用後にエディターを再起動してください。</value></data>
+  <data name="VOCALOIDPatcher_Theme_InvalidColor" xml:space="preserve"><value>#RRGGBB または #AARRGGBB を入力してください。</value></data>
 </root>

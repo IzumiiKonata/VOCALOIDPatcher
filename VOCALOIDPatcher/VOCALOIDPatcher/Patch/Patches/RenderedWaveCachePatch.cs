@@ -154,8 +154,13 @@ public class RenderedWaveCachePatch : PatchBase
             {
                 foreach (var view in ShowOtherTracksNotesPatch.FindVisualChildren<PianorollView>(window))
                 {
-                    if (view.DataContext is MusicalEditorViewModel vm)
-                        DrawWaveMethod.Invoke(view, new object[] { vm });
+                    if (view.DataContext is not MusicalEditorViewModel { IsWaveformImageViewVisible: true } vm)
+                        continue;
+
+                    DrawWaveMethod.Invoke(view, new object[] { vm });
+                    // FastCanvas.AddElement only populates VirtualChildren. Until
+                    // the viewport is updated the new wave tiles cannot render.
+                    vm.UpdateViewport();
                 }
             }
         }

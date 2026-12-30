@@ -15,6 +15,7 @@ $root            = Split-Path -Parent $PSScriptRoot
 $proj            = Join-Path $root 'VOCALOIDPatcher\VOCALOIDPatcher.csproj'
 $patcherCs       = Join-Path $root 'VOCALOIDPatcher\VOCALOIDPatcher\Patcher.cs'
 $translationsDir = Join-Path $root 'translations'
+$themesDir       = Join-Path $root 'themes'
 $hardcodedMap    = Join-Path $root 'HardcodedPropertyMap.xml'
 $thirdParty      = Join-Path $root 'THIRD-PARTY-NOTICES.txt'
 $srcDir          = Join-Path $root 'VOCALOIDPatcher\VOCALOIDPatcher'
@@ -61,6 +62,7 @@ function Warn-IfStale([string]$mergedDll) {
     $sources = @()
     $sources += Get-ChildItem $srcDir -Recurse -File -Filter *.cs -ErrorAction SilentlyContinue
     $sources += Get-ChildItem $translationsDir -File -Filter *.xml -ErrorAction SilentlyContinue
+    $sources += Get-ChildItem $themesDir -File -Recurse -ErrorAction SilentlyContinue
     if (Test-Path $hardcodedMap) { $sources += Get-Item $hardcodedMap }
     if (-not $sources) { return }
     $newest = ($sources | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
@@ -133,11 +135,19 @@ foreach ($t in $targets) {
     foreach ($xml in Get-ChildItem $translationsDir -File -Filter *.xml) {
         $entries += @{ Source = $xml.FullName; Entry = "VOCALOIDPatcher/translations/$($xml.Name)" }
     }
+    foreach ($file in Get-ChildItem $themesDir -File -Recurse) {
+        $relative = $file.FullName.Substring($themesDir.Length + 1).Replace('\', '/')
+        $entries += @{ Source = $file.FullName; Entry = "VOCALOIDPatcher/themes/$relative" }
+    }
     $analysisDir = Join-Path $tfmDir 'out\VOCALOIDPatcher\ChordAnalysis'
     if (-not (Test-Path (Join-Path $analysisDir 'ChordAnalysis.exe'))) {
         throw "Missing ChordAnalysis. Rebuild first (add -Build)."
     }
-    foreach ($file in Get-ChildItem $analysisDir -File -Recurse) {
+    $analysisFiles = @('ChordAnalysis.exe', 'ChordAnalysis.dll', 'ChordAnalysis.deps.json', 'ChordAnalysis.runtimeconfig.json')
+    $analysisFiles += Get-ChildItem (Join-Path $root 'ChordAnalysis\Runtime') -File |
+        ForEach-Object { Join-Path 'Runtime' $_.Name }
+    foreach ($name in $analysisFiles) {
+        $file = Get-Item -LiteralPath (Join-Path $analysisDir $name)
         $relative = $file.FullName.Substring($analysisDir.Length + 1).Replace('\', '/')
         $entries += @{ Source = $file.FullName; Entry = "VOCALOIDPatcher/ChordAnalysis/$relative" }
     }

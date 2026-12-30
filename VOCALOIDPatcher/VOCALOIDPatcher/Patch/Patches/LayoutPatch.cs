@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using HarmonyLib;
 using VOCALOIDPatcher.Config;
+using VOCALOIDPatcher.UI;
 using VOCALOIDPatcher.Utils;
 using Yamaha.VOCALOID;
 
@@ -102,6 +103,8 @@ public static class LayoutPatch
         try
         {
             ApplyInspectorOnRightCore(window, Settings.InspectorOnRight);
+            if (EditorTheme.OverridesEditor)
+                return;
             ApplyV6ToolbarStyleCore(window, Settings.V6ToolbarStyle);
 
             if (Settings.V6ToolbarStyle || _titleBarHandle != IntPtr.Zero)
@@ -115,6 +118,8 @@ public static class LayoutPatch
 
     public static void ApplyV6ToolbarStyle(bool enabled)
     {
+        if (EditorTheme.OverridesEditor)
+            return;
         var window = GetMainWindow();
         if (window == null)
             return;
