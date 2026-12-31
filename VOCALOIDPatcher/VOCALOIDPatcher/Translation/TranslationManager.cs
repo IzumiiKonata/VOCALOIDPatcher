@@ -65,7 +65,8 @@ public static class TranslationManager
             return;
         }
 
-        var configured = Patcher.ConfigManager.Contains("Language")
+        bool hasLanguage = Patcher.ConfigManager.Contains("Language");
+        var configured = hasLanguage
             ? Patcher.ConfigManager.Get("Language", string.Empty)
             : ResolveSystemLanguage();
 
@@ -74,6 +75,9 @@ public static class TranslationManager
             configured = ResolveSystemLanguage();
             LoadLanguage(configured);
         }
+
+        if (!hasLanguage && CurrentLanguage != null)
+            Debug.Print(Tr("VOCALOIDPatcher_Debug_Translation_FirstRunSystemLang", GetUserUiCulture().Name, CurrentLanguage));
 
         BuildResourceIndex();
         LoadHardcodedMappings();
@@ -109,7 +113,6 @@ public static class TranslationManager
                 if (language == null)
                     continue;
 
-                Debug.Print(Tr("VOCALOIDPatcher_Debug_Translation_FirstRunSystemLang", culture.Name, language));
                 return language;
             }
         }
