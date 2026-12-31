@@ -14,12 +14,13 @@ internal sealed class HarmonyProject
     private readonly WIVSMNote[] selected;
     private readonly bool partial;
     private readonly List<Voice> voices = new();
+    private bool auditionAlternatives;
     private static HarmonyProject? last;
     internal readonly HarmonyEngine Engine;
     internal readonly Backing[] Backings;
     internal readonly int FirstBar;
     internal readonly double Tempo;
-    internal bool HasHarmonyAlternatives => voices.Count > 1 && voices.All(v => v.Style >= 0);
+    internal bool HasHarmonyAlternatives => auditionAlternatives && voices.Count > 1 && voices.All(v => v.Style >= 0);
 
     internal double Time(long tick) => sequence.GetTimeFromTick(new VSMAbsTick(tick));
 
@@ -133,7 +134,7 @@ internal sealed class HarmonyProject
     }
 
     internal void Generate(int[][] pitches, int[] styles, string[] names, double width,
-        Dictionary<long, int>? continuations = null)
+        Dictionary<long, int>[]? continuations = null, bool simultaneous = false)
     {
         var created = new List<Voice>();
         Edit(() =>
@@ -171,7 +172,7 @@ internal sealed class HarmonyProject
                     if (styles[v] == 1 && continuations != null)
                     {
                         var segment = note;
-                        foreach (var (tick, next) in continuations)
+                        foreach (var (tick, next) in continuations[v])
                         {
                             if (tick <= segment.AbsPosTick.Value || tick >= segment.AbsEndTick.Value)
                                 continue;
@@ -188,11 +189,12 @@ internal sealed class HarmonyProject
                 if (width > 0)
                     DoubleTrack(track, part, v == 0 ? -1 : 1, width);
                 else
-                    Require(part.SetMute(v != 0));
+                    Require(part.SetMute(!simultaneous && v != 0));
                 created.Add(new Voice(track, part, styles[v], pairs));
             }
         });
         voices.AddRange(created);
+        auditionAlternatives = !simultaneous && width == 0;
         if (width == 0)
             last = this;
     }

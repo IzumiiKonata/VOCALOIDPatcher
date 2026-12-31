@@ -16,9 +16,18 @@ namespace VOCALOIDPatcher.Jobs;
 
 internal sealed class HarmonyWindow : Window
 {
+    private static readonly object cacheGate = new();
+    private static readonly Dictionary<string, Analysis> analysisCache = new();
+    private static readonly Queue<string> cacheOrder = new();
     private readonly HarmonyProject project;
     private readonly HarmonyEngine engine;
     private readonly ComboBox style = new() { Width = 190 };
+    private readonly ComboBox profile = new() { Width = 190 };
+    private readonly TextBlock styleEstimate = new() { Foreground = DarkTheme.Muted };
+    private readonly TextBox voiceCount = new() { Width = 52, Text = "2" };
+    private readonly TextBox minPitch = new() { Width = 52, Text = "0" };
+    private readonly TextBox maxPitch = new() { Width = 52, Text = "127" };
+    private readonly ComboBox rhythm = new() { Width = 170 };
     private readonly Button play;
     private readonly DispatcherTimer timer = new();
     private SoundPlayer? player;
@@ -42,6 +51,7 @@ internal sealed class HarmonyWindow : Window
     private Chord[][] progression = Array.Empty<Chord[]>();
     private Dictionary<long, int> continuations = new();
     private bool busy;
+    private double analysisTempo;
 
     private static string T(string key) => TranslationManager.Tr("VOCALOIDPatcher_Adaptive_" + key);
 
@@ -125,13 +135,18 @@ internal sealed class HarmonyWindow : Window
     {
         this.project = project;
         engine = project.Engine;
+        analysisTempo = project.Tempo;
         locked = new bool[engine.Notes.Length];
         var panel = new StackPanel { Margin = new Thickness(22), Width = 410 };
         Setup(this, T("Header"), panel);
         style.ItemsSource = names;
         style.SelectedIndex = 0;
+        profile.ItemsSource = new[] { T("Adaptive") }.Concat(HarmonyStyle.Profiles.Select(p => p.Name)).ToArray();
+        profile.SelectedIndex = 0;
+        rhythm.ItemsSource = new[] { T("FollowLead"), T("Hybrid"), T("Independent") };
+        rhythm.SelectedIndex = 1;
         play = Button(T("Listen"), Listen);
-        var generate = Button(T("Generate"), () => Generate(style.SelectedIndex));
+        var generate = Button(T("Generate"), GenerateMany);
         generate.Background = DarkTheme.PrimaryButton;
         generate.Foreground = EditorTheme.Current?.Brush("OnAccent") ?? Brushes.White;
         generate.Padding = play.Padding = new Thickness(12, 9, 12, 9);
@@ -142,7 +157,9 @@ internal sealed class HarmonyWindow : Window
         Grid.SetColumn(generate, 2);
         actions.Children.Add(play);
         actions.Children.Add(generate);
-        panel.Children.Add(Row(T("Style"), style));
+        panel.Children.Add(Row(T("Style"), profile));
+        panel.Children.Add(styleEstimate);
+        panel.Children.Add(Row(T("Voices"), voiceCount, T("Rhythm"), rhythm));
         panel.Children.Add(summary);
         panel.Children.Add(alternatives);
         panel.Children.Add(actions);
@@ -165,6 +182,8 @@ internal sealed class HarmonyWindow : Window
         }
         above.Content = T("Above");
         details.Children.Add(Row(T("Key"), key, Button(T("Infer"), Infer), above));
+        details.Children.Add(Row(T("Role"), style));
+        details.Children.Add(Row(T("Range"), minPitch, "–", maxPitch));
         details.Children.Add(new TextBlock { Text = T("Hint"), Foreground = DarkTheme.Muted,
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6) });
         details.Children.Add(chords);
@@ -179,6 +198,11 @@ internal sealed class HarmonyWindow : Window
             Render();
             if (playing)
                 play.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        };
+        profile.SelectionChanged += (_, _) =>
+        {
+            if (versions != null)
+                Preview();
         };
         chords.TextChanged += (_, _) => Stop();
         above.Click += (_, _) =>
@@ -216,6 +240,7 @@ internal sealed class HarmonyWindow : Window
             if (cancel.IsCancellationRequested)
                 return;
             engine.UseAudio(result);
+            analysisTempo = result.Bpm > 0 ? result.Bpm : project.Tempo;
             tempo.Text = (result.Bpm > 0 ? result.Bpm : project.Tempo).ToString("0.##");
             beat.Text = result.FirstBeat.ToString("0.###");
             DetectKey();
@@ -224,6 +249,9 @@ internal sealed class HarmonyWindow : Window
                 status.Text += "  ·  Chordino";
             else
                 status.Text += "  ·  FFT";
+            int uncertain = Enumerable.Range(0, engine.Bars.Length).Count(i => engine.EvidenceAt(i) < .45);
+            if (uncertain > 0)
+                status.Text += $"  ·  {T("LowEvidence")}: {uncertain}";
         }
         catch (OperationCanceledException) { }
         catch (Exception e)
@@ -241,17 +269,36 @@ internal sealed class HarmonyWindow : Window
 
     private async Task<Analysis> AnalyzeAudio(Backing audio, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        var file = new System.IO.FileInfo(audio.Path);
+        string cacheKey = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Path = file.FullName, file.Length, file.LastWriteTimeUtc,
+            audio.Origin, audio.Begin, audio.End, engine.Bars
+        });
+        lock (cacheGate)
+            if (analysisCache.TryGetValue(cacheKey, out var cached))
+                return cached;
+        Analysis analysis;
         try
         {
-            var result = await AnalyzeWithChordino(audio, token);
-            if (result.Beats.Length != engine.Bars.Sum(b => b.Slots))
+            analysis = await AnalyzeWithChordino(audio, token);
+            if (analysis.Beats.Length != engine.Bars.Sum(b => b.Slots))
                 throw new InvalidOperationException("ChordAnalysis beat grid");
-            return result;
         }
         catch (Exception) when (!token.IsCancellationRequested)
         {
-            return await Task.Run(() => BackingAnalysis.Read(audio, engine.Bars, token), token);
+            analysis = await Task.Run(() => BackingAnalysis.Read(audio, engine.Bars, token), token);
         }
+        token.ThrowIfCancellationRequested();
+        lock (cacheGate)
+        {
+            analysisCache[cacheKey] = analysis;
+            cacheOrder.Enqueue(cacheKey);
+            while (cacheOrder.Count > 2)
+                analysisCache.Remove(cacheOrder.Dequeue());
+        }
+        return analysis;
     }
 
     private async Task<Analysis> AnalyzeWithChordino(Backing audio, CancellationToken token)
@@ -334,8 +381,11 @@ internal sealed class HarmonyWindow : Window
     {
         Stop();
         progression = engine.Parse(chords.Text);
+        var predicted = HarmonyStyle.Classify(progression, engine.Notes, engine.Bars, analysisTempo);
+        styleEstimate.Text = $"{T("Suggested")}: {predicted.Profile.Name} ({predicted.Confidence:P0})";
+        var selectedProfile = SelectedProfile(predicted);
         versions = Enumerable.Range(0, names.Length).Select(i => engine.Arrange(key.SelectedIndex, progression, i,
-            above.IsChecked == true, versions?[i], locked)).ToArray();
+            above.IsChecked == true, versions?[i], locked, profile: selectedProfile)).ToArray();
         var next = engine.Counterline(progression, versions[1], above.IsChecked == true, key.SelectedIndex);
         foreach (var note in engine.Notes.Where((_, index) => locked[index]))
         {
@@ -349,6 +399,10 @@ internal sealed class HarmonyWindow : Window
         Render();
     }
 
+    private HarmonyStyle SelectedProfile((HarmonyStyle Profile, double Confidence) predicted) =>
+        profile.SelectedIndex > 0 ? HarmonyStyle.Profiles[profile.SelectedIndex - 1] :
+        predicted.Confidence >= .2 ? predicted.Profile : HarmonyStyle.Profiles[0];
+
     private static string Pitch(int value) => value < 0 ? "–" : Chord.Names[value % 12] + (value / 12 - 2);
 
     private void Listen()
@@ -358,9 +412,8 @@ internal sealed class HarmonyWindow : Window
             Stop();
             return;
         }
-        Preview();
-        var stream = HarmonyPreview.Render(engine.Notes, versions![style.SelectedIndex],
-            style.SelectedIndex == 1 ? continuations : new Dictionary<long, int>(), project.Time,
+        var (lines, _, splits) = BuildMany();
+        var stream = HarmonyPreview.Render(engine.Notes, lines, splits, project.Time,
             backing.SelectedIndex >= 0 ? project.Backings[backing.SelectedIndex] : null);
         try
         {
@@ -403,6 +456,8 @@ internal sealed class HarmonyWindow : Window
             var indices = Enumerable.Range(0, engine.Notes.Length)
                 .Where(n => engine.Notes[n].Start >= bar.Start && engine.Notes[n].Start < bar.End).ToArray();
             var title = $"{(indices.Any(n => locked[n]) ? "🔒 " : "")}{project.FirstBar + i + 1}";
+            if (engine.EvidenceAt(i) < .45)
+                title += "  ?";
             int localKey = engine.KeyAt(key.SelectedIndex, i);
             if (localKey != key.SelectedIndex)
                 title += "  " + HarmonyEngine.Keys[localKey];
@@ -436,8 +491,48 @@ internal sealed class HarmonyWindow : Window
     {
         Preview();
         project.Generate(styles.Select(i => versions![i]).ToArray(), styles, styles.Select(i => names[i]).ToArray(),
-            0, continuations);
+            0, styles.Select(i => i == 1 ? continuations : new Dictionary<long, int>()).ToArray());
         Close();
+    }
+
+    private void GenerateMany()
+    {
+        var (lines, styles, splits) = BuildMany();
+        var titles = Enumerable.Range(0, lines.Length).Select(v => $"Harmony {v + 1}").ToArray();
+        project.Generate(lines, styles, titles, 0, splits, simultaneous: true);
+        Close();
+    }
+
+    private (int[][] Lines, int[] Styles, Dictionary<long, int>[] Splits) BuildMany()
+    {
+        if (!int.TryParse(voiceCount.Text, out int count) || count is < 1 or > 16)
+            throw new FormatException(T("Voices") + ": 1–16");
+        if (!int.TryParse(minPitch.Text, out int minimum) || !int.TryParse(maxPitch.Text, out int maximum) ||
+            minimum < 0 || maximum > 127 || minimum > maximum)
+            throw new FormatException(T("Range") + ": 0–127");
+        Preview();
+        int mode = rhythm.SelectedIndex;
+        var lines = engine.ArrangeVoices(key.SelectedIndex, progression, count, style.SelectedIndex,
+            mode, above.IsChecked == true, minimum, maximum,
+            previous: versions![style.SelectedIndex], locked: locked,
+            profile: SelectedProfile(HarmonyStyle.Classify(progression, engine.Notes, engine.Bars, analysisTempo)));
+        var styles = Enumerable.Range(0, count).Select(v => mode switch
+        {
+            0 => 0, 2 => 1, _ => v % 2 == 0 ? style.SelectedIndex : 1 - style.SelectedIndex
+        }).ToArray();
+        var splits = Enumerable.Range(0, count).Select(v => styles[v] == 1 && mode != 0
+            ? engine.Counterline(progression, lines[v], v % 2 == 0 ? above.IsChecked == true : above.IsChecked != true,
+                key.SelectedIndex) : new Dictionary<long, int>()).ToArray();
+        if (styles[0] == 1)
+            foreach (var note in engine.Notes.Where((_, i) => locked[i]))
+            {
+                foreach (var tick in splits[0].Keys.Where(t => t > note.Start && t < note.End).ToArray())
+                    splits[0].Remove(tick);
+                foreach (var (tick, pitch) in continuations)
+                    if (tick > note.Start && tick < note.End)
+                        splits[0][tick] = pitch;
+            }
+        return (lines, styles, splits);
     }
 
     private void Double()

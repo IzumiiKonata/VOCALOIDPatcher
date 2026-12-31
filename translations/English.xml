@@ -80,6 +80,16 @@
   <data name="VOCALOIDPatcher_Adaptive_Header" xml:space="preserve"><value>Adaptive Harmony</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Generate" xml:space="preserve"><value>Generate</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Style" xml:space="preserve"><value>Style</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Adaptive" xml:space="preserve"><value>Adaptive (automatic)</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Role" xml:space="preserve"><value>Voice role</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Range" xml:space="preserve"><value>MIDI pitch range</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Suggested" xml:space="preserve"><value>Suggested style</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_LowEvidence" xml:space="preserve"><value>Low-evidence bars</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Voices" xml:space="preserve"><value>Voices</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Rhythm" xml:space="preserve"><value>Rhythm</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_FollowLead" xml:space="preserve"><value>Follow lead</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Hybrid" xml:space="preserve"><value>Adaptive hybrid</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Independent" xml:space="preserve"><value>Independent harmony</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Listen" xml:space="preserve"><value>Listen</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Details" xml:space="preserve"><value>Harmony settings</value></data>

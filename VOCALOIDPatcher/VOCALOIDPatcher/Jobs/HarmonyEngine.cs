@@ -22,7 +22,7 @@ internal readonly record struct Chord(int Root, string Quality)
 
     internal static Chord Parse(string text)
     {
-        var match = Regex.Match(text, @"^([A-Ga-g])([#b]?)(m|dim|aug|sus2|sus4|7|maj7|m7|m7b5|dim7|mMaj7|6|m6|add9)?(?:/[A-Ga-g][#b]?)?$");
+        var match = Regex.Match(text, @"^([A-Ga-g])([#b]?)(m|dim|aug|sus2|sus4|7|maj7|m7|m7b5|dim7|mMaj7|6|m6|add9|9|m9|maj9|11|m11|13|m13|7sus4|7b9|7#9|add11)?(?:/[A-Ga-g][#b]?)?$");
         if (!match.Success)
             throw new FormatException(text);
         int root = "C D EF G A B".IndexOf(char.ToUpperInvariant(text[0]));
@@ -51,6 +51,17 @@ internal readonly record struct Chord(int Root, string Quality)
             "6" => degree is 4 or 7 or 9,
             "m6" => degree is 3 or 7 or 9,
             "add9" => degree is 2 or 4 or 7,
+            "9" => degree is 2 or 4 or 7 or 10,
+            "m9" => degree is 2 or 3 or 7 or 10,
+            "maj9" => degree is 2 or 4 or 7 or 11,
+            "11" => degree is 2 or 4 or 5 or 7 or 10,
+            "m11" => degree is 2 or 3 or 5 or 7 or 10,
+            "13" => degree is 2 or 4 or 7 or 9 or 10,
+            "m13" => degree is 2 or 3 or 7 or 9 or 10,
+            "7sus4" => degree is 5 or 7 or 10,
+            "7b9" => degree is 1 or 4 or 7 or 10,
+            "7#9" => degree is 3 or 4 or 7 or 10,
+            "add11" => degree is 4 or 5 or 7,
             _ => degree is 4 or 7
         };
     }
@@ -80,7 +91,8 @@ internal sealed class HarmonyEngine
     private double[][]? chordScores;
     private double[][]? upper;
     private static readonly string[] Qualities =
-        { "m", "", "dim", "aug", "m6", "6", "m7", "mMaj7", "maj7", "7", "dim7", "m7b5", "sus2", "sus4" };
+        { "m", "", "dim", "aug", "m6", "6", "m7", "mMaj7", "maj7", "7", "dim7", "m7b5", "sus2", "sus4",
+            "9", "m9", "maj9", "11", "m11", "13", "m13", "7sus4", "7b9", "7#9", "add9", "add11" };
     private static readonly Chord[] Vocabulary = Enumerable.Range(0, 12)
         .SelectMany(root => Qualities.Select(quality => new Chord(root, quality))).ToArray();
     private static readonly int[][] Tones = Vocabulary.Select(chord =>
@@ -170,7 +182,9 @@ internal sealed class HarmonyEngine
         {
             var tones = Tones[c];
             double affinity = tones.Sum(p => amplitude[p]) / Math.Sqrt(tones.Length);
-            double prior = Vocabulary[c].Quality is "" or "m" ? .45 : 0;
+            double prior = Vocabulary[c].Quality is "" or "m" ? .45 :
+                Vocabulary[c].Quality is "9" or "m9" or "maj9" or "11" or "m11" or
+                    "13" or "m13" or "7sus4" or "7b9" or "7#9" or "add9" or "add11" ? -1.3 : 0;
             likelihood[c] = Math.Exp(32 * (affinity - 1) + 1.8 * low[Vocabulary[c].Root] + prior);
         }
         return Normalize(likelihood);
@@ -205,7 +219,11 @@ internal sealed class HarmonyEngine
                 int index = Array.IndexOf(Vocabulary, chord);
                 if (index >= 0)
                     chordScores[i][index] = 1;
-                reliability[i] = 1;
+                // Chordino supplies a label but no calibrated probability.
+                // Use its agreement with the chroma rather than claiming certainty.
+                double coverage = Enumerable.Range(0, 12)
+                    .Where(chord.Contains).Sum(p => beats[i][p]);
+                reliability[i] = audio ? .3 + .6 * Math.Clamp((coverage - .3) / .6, 0, 1) : .25;
                 continue;
             }
             chordScores[i] = ChordLikelihood(beats[i], bass[i]);
@@ -292,6 +310,7 @@ internal sealed class HarmonyEngine
             double score = k == home ? .18 : 0;
             for (int i = offsets[b]; i < offsets[b + 1]; i++)
             {
+                score += .3 * bass[i][k];
                 foreach (int degree in Major)
                 {
                     int p = (k + degree) % 12;
@@ -308,6 +327,8 @@ internal sealed class HarmonyEngine
     }
 
     internal int KeyAt(int key, int bar) => detectedKey == key ? localKeys[bar] : key;
+
+    internal double EvidenceAt(int bar) => reliability[offsets[bar]..offsets[bar + 1]].Average();
 
     private static int[] Scale(int key) => key < 12 ? Major : Minor;
 
@@ -543,8 +564,37 @@ internal sealed class HarmonyEngine
         3 or 4 => 0, 5 => 1, 7 => 2, 8 or 9 => 3, _ => -1
     };
 
-    internal int[] Arrange(int key, Chord[][] progression, int style, bool above, int[]? previous, bool[] locked)
+    // Arrange each part against the already chosen voices. The DP inside Arrange
+    // optimizes each entire phrase; the extra spacing term couples the parts.
+    internal int[][] ArrangeVoices(int key, Chord[][] progression, int count, int preferredStyle,
+        int rhythmMode, bool firstAbove, int minPitch = 0, int maxPitch = 127,
+        int[]? previous = null, bool[]? locked = null, HarmonyStyle? profile = null)
     {
+        if (count < 1 || count > 16 || preferredStyle is < 0 or > 1 || rhythmMode is < 0 or > 2 ||
+            minPitch < 0 || maxPitch > 127 || minPitch > maxPitch)
+            throw new ArgumentOutOfRangeException(nameof(count));
+        if (locked != null && (locked.Length != Notes.Length || previous?.Length != Notes.Length))
+            throw new ArgumentException("Locked notes require a matching previous line.");
+        if (locked != null && Enumerable.Range(0, Notes.Length).Any(index => locked[index] &&
+            previous![index] >= 0 && (previous[index] < minPitch || previous[index] > maxPitch)))
+            throw new ArgumentException("A locked pitch is outside the selected voice range.");
+        var voices = new int[count][];
+        for (int v = 0; v < count; v++)
+        {
+            int style = rhythmMode switch { 0 => 0, 2 => 1, _ => v % 2 == 0 ? preferredStyle : 1 - preferredStyle };
+            bool above = v % 2 == 0 ? firstAbove : !firstAbove;
+            voices[v] = Arrange(key, progression, style, above, v == 0 ? previous : null,
+                v == 0 ? locked ?? new bool[Notes.Length] : new bool[Notes.Length],
+                v, voices[..v], minPitch, maxPitch, profile);
+        }
+        return voices;
+    }
+
+    internal int[] Arrange(int key, Chord[][] progression, int style, bool above, int[]? previous, bool[] locked,
+        int voiceIndex = 0, int[][]? otherVoices = null, int minPitch = 0, int maxPitch = 127,
+        HarmonyStyle? profile = null)
+    {
+        profile ??= HarmonyStyle.Neutral;
         var result = Enumerable.Repeat(-1, Notes.Length).ToArray();
         int start = 0;
         while (start < Notes.Length)
@@ -582,8 +632,22 @@ internal sealed class HarmonyEngine
                     return new[] { previous![i] };
                 int lead = Notes[i].Pitch;
                 var intervals = style == 1 ? CounterIntervals : CloseIntervals;
-                var candidates = intervals.Select(d => lead + (above ? d : -d))
-                    .Where(p => p is >= 0 and <= 127).ToArray();
+                // Give later parts separate registers while retaining the original
+                // candidate set for the first part.
+                int octave = voiceIndex / 2 * 12;
+                var candidates = intervals.Select(d => lead + (above ? d + octave : -d - octave))
+                    .Where(p => p >= minPitch && p <= maxPitch && p is >= 0 and <= 127).ToArray();
+                if (candidates.Length == 0)
+                    candidates = Enumerable.Range(Math.Max(0, minPitch), Math.Max(0, Math.Min(127, maxPitch) - Math.Max(0, minPitch) + 1))
+                        .Where(p => above ? p > lead : p < lead)
+                        .OrderBy(p => Math.Abs(Math.Abs(p - lead) - (4 + octave))).Take(8).ToArray();
+                if (otherVoices != null && candidates.Length > 0)
+                {
+                    var separated = candidates.Where(p => otherVoices.All(line => line[i] < 0 ||
+                        Math.Abs(line[i] - p) >= 3)).ToArray();
+                    if (separated.Length > 0)
+                        candidates = separated;
+                }
                 // If a clean voicing exists, learned preferences must never override
                 // a persistent semitone collision with another audible singer.
                 var clean = candidates.Where(p => conflicts[i][p % 12] < .25).ToArray();
@@ -602,13 +666,15 @@ internal sealed class HarmonyEngine
                     chords[position].Contains(pedal) && chords[position - 1].Contains(pedal) &&
                     contexts[position].Any(row => row.Trust >= .55))
                     candidates = candidates.Append(pedal).ToArray();
-                return candidates.Length == 0 ? new[] { lead } : candidates;
+                return candidates.Length == 0 ? new[] { Math.Clamp(lead + (above ? 4 : -4),
+                    Math.Max(0, minPitch), Math.Min(127, maxPitch)) } : candidates;
             }).ToArray();
             int[] pitches = BestPath(choices, (i, pitch) =>
             {
                 var note = Notes[indices[i]];
                 int distance = Math.Abs(pitch - note.Pitch);
-                bool third = distance is 3 or 4;
+                int relativeDistance = Math.Max(0, distance - voiceIndex / 2 * 12);
+                bool third = relativeDistance is 3 or 4;
                 int index = indices[i];
                 bool sameBefore = index > start && Notes[index - 1].Pitch == note.Pitch;
                 bool sameAfter = index + 1 < end && Notes[index + 1].Pitch == note.Pitch;
@@ -618,9 +684,18 @@ internal sealed class HarmonyEngine
                     (sameAfter && index + 2 < end && Notes[index + 2].Pitch == note.Pitch);
                 bool sustained = repeated || note.End - note.Start >= 360;
                 bool accent = sustained || (i == indices.Length - 1 && note.End - note.Start >= 300);
-                int family = Family(distance);
-                double score = distance == 2 ? .5 : family < 0 ? -4 : third ? 2 : distance is 5 or 7 ? 1.5 : 0;
+                int family = Family(relativeDistance);
+                double score = relativeDistance == 2 ? .5 : family < 0 ? -4 : third ? 2 : relativeDistance is 5 or 7 ? 1.5 : 0;
+                if (third)
+                    score += profile.ThirdBias;
                 score -= 16 * Math.Min(1, conflicts[index][pitch % 12]);
+                if (otherVoices != null)
+                    foreach (var line in otherVoices)
+                        if (line[index] >= 0)
+                        {
+                            int spacing = Math.Abs(pitch - line[index]);
+                            score -= spacing == 0 ? 24 : spacing < 3 ? 12 : spacing < 5 ? 3 : 0;
+                        }
                 if (!glides[i] && prominent[i].Pitch == pitch % 12 && chords[i].Contains(pitch))
                     score += 2 * prominent[i].Strength;
                 foreach (var row in contexts[i])
@@ -659,6 +734,7 @@ internal sealed class HarmonyEngine
                     if (row.Trust == 1 && reliability[row.Slot] == 0 && accent)
                         strength = 7;
                     double fit = tone ? strength : 0;
+                    fit += tone ? profile.ChordBias : -profile.DissonancePenalty;
                     // A weak upper neighbour of a prominent bass creates a flat ninth,
                     // even when the key alone would favour a diatonic third.
                     int below = (pitch + 11) % 12;
@@ -730,6 +806,8 @@ internal sealed class HarmonyEngine
                 int span = Math.Abs(lead);
                 bool sameChord = chords[i] == chords[i - 1];
                 double score = -.25 * leap - 1.6 * Math.Max(0, leap - Math.Max(3, span));
+                score += movement == 0 ? profile.HoldBias : 0;
+                score -= profile.LeapPenalty * Math.Max(0, leap - 3);
                 // Moving perfect fifths/octaves in parallel obscure two independent
                 // voices. A held common tone is fine and does not incur this cost.
                 int beforeInterval = Math.Abs(a - Notes[indices[i - 1]].Pitch) % 12;

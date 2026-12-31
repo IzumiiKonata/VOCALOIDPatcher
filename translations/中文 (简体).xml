@@ -80,6 +80,16 @@
   <data name="VOCALOIDPatcher_Adaptive_Header" xml:space="preserve"><value>自适应和声</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Generate" xml:space="preserve"><value>生成和声</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Style" xml:space="preserve"><value>风格</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Adaptive" xml:space="preserve"><value>自适应（自动）</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Role" xml:space="preserve"><value>声部角色</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Range" xml:space="preserve"><value>音高范围</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Suggested" xml:space="preserve"><value>建议风格</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_LowEvidence" xml:space="preserve"><value>证据不足的小节</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Voices" xml:space="preserve"><value>声部数</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Rhythm" xml:space="preserve"><value>节奏</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_FollowLead" xml:space="preserve"><value>跟随主唱</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Hybrid" xml:space="preserve"><value>自适应混合</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Independent" xml:space="preserve"><value>独立和声</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Listen" xml:space="preserve"><value>试听</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Stop" xml:space="preserve"><value>停止</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Details" xml:space="preserve"><value>和声设置</value></data>

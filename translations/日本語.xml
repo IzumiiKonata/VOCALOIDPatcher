@@ -80,6 +80,16 @@
   <data name="VOCALOIDPatcher_Adaptive_Header" xml:space="preserve"><value>自動ハーモニー</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Generate" xml:space="preserve"><value>ハーモニーを生成</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Style" xml:space="preserve"><value>スタイル</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Adaptive" xml:space="preserve"><value>適応（自動）</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Role" xml:space="preserve"><value>声部の役割</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Range" xml:space="preserve"><value>MIDI音域</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Suggested" xml:space="preserve"><value>推奨スタイル</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_LowEvidence" xml:space="preserve"><value>根拠が弱い小節</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Voices" xml:space="preserve"><value>声部数</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Rhythm" xml:space="preserve"><value>リズム</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_FollowLead" xml:space="preserve"><value>主旋律に合わせる</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Hybrid" xml:space="preserve"><value>適応型ハイブリッド</value></data>
+  <data name="VOCALOIDPatcher_Adaptive_Independent" xml:space="preserve"><value>独立したハーモニー</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Listen" xml:space="preserve"><value>試聴</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Stop" xml:space="preserve"><value>停止</value></data>
   <data name="VOCALOIDPatcher_Adaptive_Details" xml:space="preserve"><value>ハーモニー設定</value></data>

@@ -10,11 +10,16 @@ internal static class HarmonyPreview
     private const int Rate = 24000;
 
     internal static MemoryStream Render(LeadNote[] lead, int[] harmony, Dictionary<long, int> continuations,
+        Func<long, double> time, Backing? backing = null) =>
+        Render(lead, new[] { harmony }, new[] { continuations }, time, backing);
+
+    internal static MemoryStream Render(LeadNote[] lead, int[][] harmonies, Dictionary<long, int>[] continuations,
         Func<long, double> time, Backing? backing = null)
     {
         double origin = time(lead[0].Start);
         double duration = Math.Min(30, time(lead.Max(n => n.End)) - origin);
         var samples = new float[(int)(duration * Rate)];
+        var changes = continuations.Select(events => events.OrderBy(pair => pair.Key).ToArray()).ToArray();
         if (backing != null)
             BackingAnalysis.MixPreview(backing, origin, Rate, samples);
         for (int i = 0; i < lead.Length; i++)
@@ -25,19 +30,23 @@ internal static class HarmonyPreview
                 break;
             double end = time(note.End) - origin;
             Add(samples, start, end, note.Pitch, true);
-            int pitch = harmony[i];
-            if (pitch < 0)
-                continue;
-            foreach (var (tick, next) in continuations)
+            for (int voice = 0; voice < harmonies.Length; voice++)
             {
-                if (tick <= note.Start || tick >= note.End)
+                int pitch = harmonies[voice][i];
+                if (pitch < 0)
                     continue;
-                double change = time(tick) - origin;
-                Add(samples, start, change, pitch, false);
-                pitch = next;
-                start = change;
+                double segmentStart = start;
+                foreach (var (tick, next) in changes[voice])
+                {
+                    if (tick <= note.Start || tick >= note.End)
+                        continue;
+                    double change = time(tick) - origin;
+                    Add(samples, segmentStart, change, pitch, false);
+                    pitch = next;
+                    segmentStart = change;
+                }
+                Add(samples, segmentStart, end, pitch, false);
             }
-            Add(samples, start, end, pitch, false);
         }
 
         var stream = new MemoryStream();
