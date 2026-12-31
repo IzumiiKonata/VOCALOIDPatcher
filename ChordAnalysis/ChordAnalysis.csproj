@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Runtime/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Include="../VOCALOIDPatcher/VOCALOIDPatcher/Utils/Audio/SimpleFft.cs" Link="SimpleFft.cs" />
+    <Compile Include="../VOCALOIDPatcher/VOCALOIDPatcher/Jobs/BackingAnalysis.cs" Link="BackingAnalysis.cs" />
+    <Compile Include="../VOCALOIDPatcher/VOCALOIDPatcher/Jobs/HarmonyEngine.cs" Link="HarmonyEngine.cs" />
+    <Compile Include="../VOCALOIDPatcher/VOCALOIDPatcher/Jobs/HarmonyStyle.cs" Link="HarmonyStyle.cs" />
+    <Compile Include="../VOCALOIDPatcher/VOCALOIDPatcher/Jobs/HarmonyModel*.cs" />
+  </ItemGroup>
+</Project>

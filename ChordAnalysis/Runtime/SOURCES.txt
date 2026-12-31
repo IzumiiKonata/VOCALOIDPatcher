@@ -1,0 +1,10 @@
+The built-in Chordino host uses the Vamp C API.
+https://github.com/c4dm/vamp-plugin-sdk/blob/master/vamp/vamp.h
+See Vamp-LICENSE.txt.
+
+Chordino / NNLS Chroma (GPL-2.0-or-later)
+nnls-chroma.dll extracted from the official Vamp Plugin Pack 2.0 Windows installer.
+https://github.com/vamp-plugins/vamp-plugin-pack/releases/tag/v2.0
+https://github.com/vamp-plugins/vamp-plugin-pack/blob/v2.0/repoint-lock.json
+https://github.com/c4dm/nnls-chroma/tree/4c5f214a75cb354f8d8c933e161377c5b4d83713
+See Chordino-COPYING.txt.
