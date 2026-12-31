@@ -35,7 +35,7 @@ public static class Patcher
 
     public static bool VstPluginMode;
 
-    public static string Version => "3.0.4";
+    public static string Version => "3.0.4.1";
 
 #pragma warning disable CA2255
     [ModuleInitializer]
@@ -199,6 +199,14 @@ public static class Patcher
             new(Settings.CenteredLyricsKey,
                 new CenteredLyricPatch(),
                 new CenteredLyricPlainPatch()),
+
+            new(Settings.ChineseLyricInputKey,
+                new ChineseLyricInputPatch(),
+                new ChineseLyricLanguagePatch(),
+                new ChineseLyricCandidatePatch(),
+                new ChineseRangeNormalizationPatch(),
+                new ChinesePartNormalizationPatch(),
+                new ChineseTrackNormalizationPatch()),
 
             new(Settings.SvEditorStyleKey,
                 new SvWaveformBaselinePatch(),

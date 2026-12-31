@@ -134,6 +134,14 @@ public static class Settings
         set => Patcher.ConfigManager.Set(CenteredLyricsKey, value);
     }
 
+    public static string ChineseLyricInputKey => "ChineseLyricInput";
+
+    public static bool ChineseLyricInput
+    {
+        get => FeatureFlag(ChineseLyricInputKey, true);
+        set => Patcher.ConfigManager.Set(ChineseLyricInputKey, value);
+    }
+
     public static string SvEditorStyleKey => "SvEditorStyle";
 
     public static bool SvEditorStyle

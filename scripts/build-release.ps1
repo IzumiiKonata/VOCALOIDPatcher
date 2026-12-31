@@ -152,7 +152,7 @@ foreach ($t in $targets) {
         $entries += @{ Source = $file.FullName; Entry = "VOCALOIDPatcher/ChordAnalysis/$relative" }
     }
 
-    $zipName = "VOCALOIDPatcher $Version$($t.Suffix).zip"
+    $zipName = "VOCALOIDPatcher-$Version$($t.Suffix).zip"
     $zipPath = Join-Path $OutputDir $zipName
     New-ReleaseZip $zipPath $entries
 

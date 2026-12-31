@@ -299,6 +299,11 @@ public partial class SettingsWindow : Window
                 CenteredLyricPatch.RefreshLyrics();
             });
 
+        var chineseInput = DescribedToggle("VOCALOIDPatcher_ChineseLyricInput_Header",
+            "VOCALOIDPatcher_ChineseLyricInput_Desc",
+            Settings.ChineseLyricInput, new Thickness(0, 18, 0, 0),
+            checkbox => Settings.ChineseLyricInput = checkbox.IsChecked == true);
+
         var svEditorStyle = Toggle("VOCALOIDPatcher_SvEditorStyle_Header",
             Settings.SvEditorStyle, new Thickness(0, 18, 0, 0), checkbox =>
             {
@@ -347,6 +352,7 @@ public partial class SettingsWindow : Window
         panel.Children.Add(showNotePitch);
         panel.Children.Add(roundedNotes);
         panel.Children.Add(centeredLyrics);
+        panel.Children.Add(chineseInput);
         panel.Children.Add(svEditorStyle);
         panel.Children.Add(waveformOpacity);
         panel.Children.Add(showCharacterArt);
@@ -356,6 +362,7 @@ public partial class SettingsWindow : Window
         HideIfUnsupported(Settings.ShowNotePitchKey, showNotePitch);
         HideIfUnsupported(Settings.RoundedNotesKey, roundedNotes);
         HideIfUnsupported(Settings.CenteredLyricsKey, centeredLyrics);
+        HideIfUnsupported(Settings.ChineseLyricInputKey, chineseInput);
         HideIfUnsupported(Settings.SvEditorStyleKey, svEditorStyle);
         HideIfUnsupported(Settings.ShowCharacterArtKey, showCharacterArt, artOptions);
 

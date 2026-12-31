@@ -27,6 +27,8 @@
   <data name="VOCALOIDPatcher_ShowNotePitch_Header" xml:space="preserve"><value>Mostrar tono de las notas</value></data>
   <data name="VOCALOIDPatcher_RoundedNotes_Header" xml:space="preserve"><value>Notas redondeadas</value></data>
   <data name="VOCALOIDPatcher_CenteredLyrics_Header" xml:space="preserve"><value>Centrar letras</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Header" xml:space="preserve"><value>Introducir caracteres chinos con voces chinas</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Desc" xml:space="preserve"><value>Haz doble clic en una nota para escribir en chino o usa Insertar letra para una frase. Las notas muestran y guardan los caracteres originales. Para un carácter, puedes elegir una pronunciación de la lista.</value></data>
   <data name="VOCALOIDPatcher_SvEditorStyle_Header" xml:space="preserve"><value>Usar el estilo del editor de SynthV para mostrar la forma de onda</value></data>
   <data name="VOCALOIDPatcher_WaveformOpacity_Header" xml:space="preserve"><value>Opacidad de la forma de onda</value></data>
   <data name="VOCALOIDPatcher_ShowCharacterArt_Header" xml:space="preserve"><value>Mostrar portada del banco de voz</value></data>
@@ -73,6 +75,7 @@
   <data name="VOCALOIDPatcher_Job_Swing_16_Shuffle" xml:space="preserve"><value>Shuffle de semicorcheas</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Header" xml:space="preserve"><value>Reemplazar letras</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Syllable" xml:space="preserve"><value>Sílaba</value></data>
+  <data name="VOCALOIDPatcher_Job_Lyric_SingleOnly" xml:space="preserve"><value>Reemplazar letra repite un carácter en cada nota. Para una frase, usa Insertar letra.</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Header" xml:space="preserve"><value>Cuantizar duración</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>Cuadrícula</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>Intensidad (%)</value></data>
