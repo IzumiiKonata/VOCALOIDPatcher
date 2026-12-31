@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using VOCALOIDPatcher.Config;
+using VOCALOIDPatcher.Formats.LibreSvip.Plugins.Vsqx;
+using VOCALOIDPatcher.Lyrics;
 using VOCALOIDPatcher.Patch.Patches;
 using VOCALOIDPatcher.Translation;
 using VOCALOIDPatcher.Utils;
@@ -132,15 +135,13 @@ public static class JobTools
 
     public static void ApplyLyric(string syllable)
     {
-        if (string.IsNullOrEmpty(syllable) || !TryGetContext(out var vsm, out _, out var notes))
+        if (string.IsNullOrWhiteSpace(syllable) || !TryGetContext(out var vsm, out _, out var notes))
             return;
 
         try
         {
-            using var transaction = new Transaction(vsm);
-            transaction.Result = true;
-            foreach (var note in notes)
-                note.Lyric = syllable;
+            if (!ReplaceSyllable(vsm, notes, syllable.Trim()))
+                Debug.ShowMessageBox(TranslationManager.Tr("VOCALOIDPatcher_Job_Lyric_SingleOnly"));
         }
         catch (Exception e)
         {
@@ -148,6 +149,37 @@ public static class JobTools
         }
 
         ShowOtherTracksNotesPatch.RefreshPianoroll();
+    }
+
+    internal static bool ReplaceSyllable(WIVSMSequence vsm, IReadOnlyList<WIVSMNote> notes, string syllable)
+    {
+        bool hasHanzi = ChineseLyrics.ContainsHanzi(syllable);
+        bool chinese = Settings.ChineseLyricInput
+            && (hasHanzi || VsqxPhonemeMaps.Pinyin2Xsampa.ContainsKey(syllable.ToLowerInvariant()));
+        // Replace Lyrics repeats ONE syllable on potentially disjoint notes.
+        // A phrase would also overwrite the unselected notes between them.
+        if (chinese && hasHanzi && syllable.Length != 1 && notes.Any(ChineseLyricInput.IsChineseVoice))
+            return false;
+
+        using var transaction = new Transaction(vsm) { Result = false };
+        WIVSMMidiPart? changedPart = null;
+        foreach (var note in notes)
+        {
+            if (chinese && ChineseLyricInput.IsChineseVoice(note))
+            {
+                if (!note.SetLyricsAndPhonemesByLangID(syllable, ChineseLyricInput.Chinese).IsSuccess)
+                    throw new InvalidOperationException(note.LastError.ToString());
+                changedPart ??= note.Parent;
+            }
+            else
+                note.Lyric = syllable;
+        }
+        // All targets come from the active part. Normalize once per operation,
+        // otherwise replacing N Hanzi would repeatedly visit all N notes.
+        if (changedPart != null && !changedPart.NormalizeAllPhonemes())
+            throw new InvalidOperationException("NormalizeAllPhonemes");
+        transaction.Result = true;
+        return true;
     }
 
     public static void ApplyQuantizeLength(int gridTicks, double strength)

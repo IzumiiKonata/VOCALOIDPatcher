@@ -33,6 +33,8 @@ Both editor resources and a number of hardcoded labels can be translated. Transl
 - Show notes from other tracks in the current piano roll, with an option to skip muted tracks.
 - Display note names such as `C4` and `F#3`.
 - Rounded notes and vertically centered lyrics.
+- Type Hanzi on a note or use Insert Lyrics for a phrase. Notes keep their original characters and offer pronunciation choices for individual characters. On multilingual AI voices, set the first note to Chinese.
+- Keep Hanzi input enabled when reopening or sharing projects. Without it, the editor may reset the pronunciation of Hanzi to the default vowel when recalculating phonemes.
 - Show the current voicebank cover in the lower-right corner. Each voicebank can have its own art, size, and opacity.
 - Static images, animated `GIF` files, and videos such as `MP4` are supported.
 - Horizontal touchpad scrolling for the piano roll.

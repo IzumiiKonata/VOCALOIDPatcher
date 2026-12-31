@@ -27,6 +27,8 @@
   <data name="VOCALOIDPatcher_ShowNotePitch_Header" xml:space="preserve"><value>ノートの音高を表示</value></data>
   <data name="VOCALOIDPatcher_RoundedNotes_Header" xml:space="preserve"><value>角丸ノート</value></data>
   <data name="VOCALOIDPatcher_CenteredLyrics_Header" xml:space="preserve"><value>歌詞を中央に表示</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Header" xml:space="preserve"><value>中国語の歌声ライブラリで漢字を直接入力</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Desc" xml:space="preserve"><value>音符をダブルクリックして漢字を入力します。複数の音符には「歌詞の挿入」を使います。漢字のまま表示・保存され、1文字なら読み方を候補から選べます。</value></data>
   <data name="VOCALOIDPatcher_SvEditorStyle_Header" xml:space="preserve"><value>波形表示に SV エディタースタイルを使用</value></data>
   <data name="VOCALOIDPatcher_WaveformOpacity_Header" xml:space="preserve"><value>波形の不透明度</value></data>
   <data name="VOCALOIDPatcher_ShowCharacterArt_Header" xml:space="preserve"><value>ボイスバンクのカバーを表示</value></data>
@@ -73,6 +75,7 @@
   <data name="VOCALOIDPatcher_Job_Swing_16_Shuffle" xml:space="preserve"><value>16分シャッフル</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Header" xml:space="preserve"><value>歌詞の置換</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Syllable" xml:space="preserve"><value>音節</value></data>
+  <data name="VOCALOIDPatcher_Job_Lyric_SingleOnly" xml:space="preserve"><value>歌詞の置換では各音符に同じ漢字を入力します。1文字を入力するか、複数の文字には「歌詞の挿入」を使ってください。</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Header" xml:space="preserve"><value>長さのクオンタイズ</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>グリッド</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>強さ (%)</value></data>

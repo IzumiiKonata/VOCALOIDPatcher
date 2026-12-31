@@ -27,6 +27,8 @@
   <data name="VOCALOIDPatcher_ShowNotePitch_Header" xml:space="preserve"><value>Show Note Pitch</value></data>
   <data name="VOCALOIDPatcher_RoundedNotes_Header" xml:space="preserve"><value>Rounded Notes</value></data>
   <data name="VOCALOIDPatcher_CenteredLyrics_Header" xml:space="preserve"><value>Center Lyrics</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Header" xml:space="preserve"><value>Enter Hanzi with Chinese Voicebanks</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Desc" xml:space="preserve"><value>Double-click a note to type Hanzi or use Insert Lyrics for a phrase. Notes display and save the original characters. Pick a pronunciation for a single character from the suggestions.</value></data>
   <data name="VOCALOIDPatcher_SvEditorStyle_Header" xml:space="preserve"><value>Use SynthV Editor Style for Waveform Display</value></data>
   <data name="VOCALOIDPatcher_WaveformOpacity_Header" xml:space="preserve"><value>Waveform Opacity</value></data>
   <data name="VOCALOIDPatcher_ShowCharacterArt_Header" xml:space="preserve"><value>Show Voicebank Cover</value></data>
@@ -73,6 +75,7 @@
   <data name="VOCALOIDPatcher_Job_Swing_16_Shuffle" xml:space="preserve"><value>16th Shuffle</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Header" xml:space="preserve"><value>Replace Lyrics</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Syllable" xml:space="preserve"><value>Syllable</value></data>
+  <data name="VOCALOIDPatcher_Job_Lyric_SingleOnly" xml:space="preserve"><value>Replace Lyrics repeats one character per note. For a phrase, use Insert Lyrics.</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Header" xml:space="preserve"><value>Quantize Length</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>Grid</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>Strength (%)</value></data>

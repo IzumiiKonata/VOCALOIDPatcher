@@ -27,6 +27,8 @@
   <data name="VOCALOIDPatcher_ShowNotePitch_Header" xml:space="preserve"><value>顯示音符音高</value></data>
   <data name="VOCALOIDPatcher_RoundedNotes_Header" xml:space="preserve"><value>使用圓角音符</value></data>
   <data name="VOCALOIDPatcher_CenteredLyrics_Header" xml:space="preserve"><value>置中顯示歌詞</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Header" xml:space="preserve"><value>中文聲庫直接輸入漢字</value></data>
+  <data name="VOCALOIDPatcher_ChineseLyricInput_Desc" xml:space="preserve"><value>按兩下音符輸入漢字，或用「插入歌詞」輸入整句。音符顯示並儲存原有漢字，多音字可從候選清單選擇讀音。</value></data>
   <data name="VOCALOIDPatcher_SvEditorStyle_Header" xml:space="preserve"><value>波形顯示使用 SV 編輯器樣式</value></data>
   <data name="VOCALOIDPatcher_WaveformOpacity_Header" xml:space="preserve"><value>波形不透明度</value></data>
   <data name="VOCALOIDPatcher_ShowCharacterArt_Header" xml:space="preserve"><value>顯示聲庫立繪</value></data>
@@ -73,6 +75,7 @@
   <data name="VOCALOIDPatcher_Job_Swing_16_Shuffle" xml:space="preserve"><value>16 分 Shuffle</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Header" xml:space="preserve"><value>歌詞替換</value></data>
   <data name="VOCALOIDPatcher_Job_Lyric_Syllable" xml:space="preserve"><value>音節</value></data>
+  <data name="VOCALOIDPatcher_Job_Lyric_SingleOnly" xml:space="preserve"><value>「歌詞替換」會為每個目標音符填入同一個字。請輸入一個漢字，整句請用「插入歌詞」。</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Header" xml:space="preserve"><value>量化時值</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Grid" xml:space="preserve"><value>網格</value></data>
   <data name="VOCALOIDPatcher_Job_QuantizeLength_Strength" xml:space="preserve"><value>強度 (%)</value></data>

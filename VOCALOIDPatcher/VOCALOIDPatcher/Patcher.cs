@@ -200,6 +200,14 @@ public static class Patcher
                 new CenteredLyricPatch(),
                 new CenteredLyricPlainPatch()),
 
+            new(Settings.ChineseLyricInputKey,
+                new ChineseLyricInputPatch(),
+                new ChineseLyricLanguagePatch(),
+                new ChineseLyricCandidatePatch(),
+                new ChineseRangeNormalizationPatch(),
+                new ChinesePartNormalizationPatch(),
+                new ChineseTrackNormalizationPatch()),
+
             new(Settings.SvEditorStyleKey,
                 new SvWaveformBaselinePatch(),
                 new WaveformRenderPatch(),
