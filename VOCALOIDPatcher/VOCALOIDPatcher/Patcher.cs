@@ -35,7 +35,7 @@ public static class Patcher
 
     public static bool VstPluginMode;
 
-    public static string Version => "3.0.4";
+    public static string Version => "3.0.4.1";
 
 #pragma warning disable CA2255
     [ModuleInitializer]
